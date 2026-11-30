@@ -482,7 +482,7 @@
       </div>
 
       <!-- Free Portfolio Setup / Review Meeting Scheduler Section -->
-      <div class="bg-gradient-to-br from-emerald-50/90 via-white to-blue-50/80 p-6 sm:p-7 rounded-3xl border border-emerald-200/90 shadow-md space-y-5">
+      <div class="mtg-card-box bg-gradient-to-br from-emerald-50/90 via-white to-blue-50/80 p-6 sm:p-7 rounded-3xl border border-emerald-200/90 shadow-md space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-200/70 pb-4">
           <div class="flex items-start sm:items-center gap-4">
             <!-- Custom SVG Illustration: Portfolio Health & Growth Review -->
@@ -500,7 +500,7 @@
               <p class="text-xs sm:text-sm text-slate-600 mt-0.5" data-i18n="mtg_sub">Schedule a 1-on-1 online (Google Meet / Zoom / Call) or in-person consultation with Thumar Arvind Manjibhai.</p>
             </div>
           </div>
-          <div class="text-[11px] bg-white/90 px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 max-w-xs">
+          <div class="mtg-info-pill text-[11px] bg-white/90 px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 max-w-xs">
             <strong class="text-navy-900 block" data-i18n="mtg_delivery_title">How Your Details Reach Me:</strong>
             <span data-i18n="mtg_delivery_desc">Because this is a privacy-first static portal with no external database, clicking submit sends your details directly to my WhatsApp (+91 7984799594) or Email (Arvind.Thumar@gmail.com) and saves a backup in the Admin Log.</span>
           </div>
@@ -551,6 +551,132 @@
             <button type="button" onclick="bookFreeMeeting('email')" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-2">
               <span data-i18n="btn_book_email">Confirm &amp; Send via Email</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct SIP / Lumpsum / STP Transaction Order Builder & Live Confirmation Slip -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-royal-600" data-i18n="ord_kicker">Instant Paperless Order Initiation</span>
+            <h3 class="text-lg font-extrabold text-navy-900" data-i18n="ord_heading">Initiate SIP, Lumpsum, or STP Request</h3>
+          </div>
+
+          <!-- Transaction Mode Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-2" data-i18n="ord_mode_lbl">1. Select Investment Mode</label>
+            <div class="grid grid-cols-3 gap-3">
+              <button type="button" onclick="setInvestMode('SIP')" id="inv-mode-SIP" class="inv-mode-btn p-3 rounded-2xl border-2 border-royal-600 bg-blue-50/70 text-left transition">
+                <div class="text-xs sm:text-sm font-extrabold text-navy-900">SIP</div>
+                <div class="text-[11px] text-slate-600" data-i18n="ord_mode_sip_d">Monthly Systematic</div>
+              </button>
+              <button type="button" onclick="setInvestMode('Lumpsum')" id="inv-mode-Lumpsum" class="inv-mode-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-royal-600 text-left transition">
+                <div class="text-xs sm:text-sm font-extrabold text-navy-900" data-i18n="ord_mode_lump">Lumpsum</div>
+                <div class="text-[11px] text-slate-600" data-i18n="ord_mode_lump_d">One-Time Investment</div>
+              </button>
+              <button type="button" onclick="setInvestMode('STP')" id="inv-mode-STP" class="inv-mode-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-royal-600 text-left transition">
+                <div class="text-xs sm:text-sm font-extrabold text-navy-900">STP</div>
+                <div class="text-[11px] text-slate-600" data-i18n="ord_mode_stp_d">Liquid → Equity Transfer</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Investor & Scheme Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_fullname">Investor Full Name *</label>
+              <input type="text" id="inv-client-name" data-i18n-ph="ph_inv_name" placeholder="Enter your full name" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-royal-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_mobile">Mobile Number *</label>
+              <input type="tel" id="inv-client-phone" placeholder="+91 XXXXX XXXXX" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tabular-nums outline-none focus:border-royal-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="ord_amt_lbl">Investment Amount (₹) *</label>
+              <input type="number" id="inv-amount" value="10000" min="500" step="500" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold tabular-nums outline-none focus:border-royal-600" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="setInvestQuickAmt(5000)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">₹5,000</button>
+                <button type="button" onclick="setInvestQuickAmt(10000)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">₹10,000</button>
+                <button type="button" onclick="setInvestQuickAmt(25000)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">₹25,000</button>
+                <button type="button" onclick="setInvestQuickAmt(100000)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">₹1L</button>
+                <button type="button" onclick="setInvestQuickAmt(500000)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">₹5L</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="ord_kyc_lbl">KYC Status</label>
+              <select id="inv-kyc" onchange="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-royal-600">
+                <option value="KYC Verified (Existing MF Investor)" data-i18n="ord_kyc_yes">KYC Verified (Existing MF Investor)</option>
+                <option value="New Investor (Need Paperless e-KYC)" data-i18n="ord_kyc_no">New Investor (Need Paperless e-KYC)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="ord_scheme_lbl">Preferred Category / Mutual Fund Scheme</label>
+              <input type="text" id="inv-scheme" value="Flexi Cap / Large & Mid Cap Fund (Growth)" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-royal-600" />
+            </div>
+            <div id="inv-stp-source-wrap" class="sm:col-span-2 hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="ord_stp_src_lbl">STP Source Liquid / Ultra-Short Fund &amp; Frequency</label>
+              <input type="text" id="inv-stp-source" value="Liquid Fund → Monthly STP on 5th / 15th" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-royal-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Transaction Request Slip Preview -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-3xl border-2 border-navy-900/15 shadow-lg overflow-hidden sticky top-28">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400" data-i18n="slip_kicker">Official Order Request Slip</div>
+                <div class="text-sm font-extrabold" data-i18n="dist_name">THUMAR ARVIND MANJIBHAI</div>
+              </div>
+              <div class="text-right text-[11px] tabular-nums">
+                <div class="font-bold text-emerald-300">ARN-364539</div>
+                <div class="text-slate-300">EUIN: E697401</div>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-bold text-royal-700 uppercase" id="slip-mode-badge">SIP Request</div>
+                  <div class="text-xs text-slate-600" id="slip-kyc-text">KYC Verified</div>
+                </div>
+                <div class="text-xl sm:text-2xl font-extrabold text-navy-900 tabular-nums" id="slip-amount-display">₹10,000</div>
+              </div>
+
+              <div class="space-y-2 text-xs border-t border-dashed border-slate-300 pt-3">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="slip_lbl_inv">Investor:</span>
+                  <span class="font-bold text-navy-900 text-right" id="slip-client-display">Valued Investor</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="slip_lbl_mob">Mobile:</span>
+                  <span class="font-bold text-navy-900 tabular-nums" id="slip-phone-display">—</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="slip_lbl_sch">Scheme / Category:</span>
+                  <span class="font-bold text-navy-900 text-right max-w-[210px]" id="slip-scheme-display">Flexi Cap / Large &amp; Mid Cap Fund (Growth)</span>
+                </div>
+                <div id="slip-stp-row" class="hidden flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="slip_lbl_stp">STP Source:</span>
+                  <span class="font-semibold text-emerald-700 text-right" id="slip-stp-display">Liquid Fund → Monthly STP</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="slip_lbl_plat">Execution:</span>
+                  <span class="font-semibold text-slate-700">NSEInvest / CAMS / KFintech</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2">
+                <button type="button" onclick="submitInvestOrder('whatsapp')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition flex items-center justify-center gap-2">
+                  <span data-i18n="btn_send_order_wa">Send Order on WhatsApp (+91 7984799594)</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="submitInvestOrder('email')" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition" data-i18n="btn_send_order_em">Send via Email</button>
+                  <button type="button" onclick="submitInvestOrder('copy')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition" data-i18n="btn_copy_slip">Copy Slip</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1388,6 +1514,15 @@
       background-color: rgba(136, 19, 55, 0.35) !important;
       border-color: rgba(244, 63, 94, 0.4) !important;
     }
+    body.night-mode main .mtg-card-box {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.32), #0F172A, rgba(30, 58, 138, 0.32)) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    body.night-mode main .mtg-info-pill {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: #334155 !important;
+      color: #CBD5E1 !important;
+    }
     body.night-mode main .text-amber-900,
     body.night-mode main .text-amber-950,
     body.night-mode main .text-amber-800 {
@@ -1500,6 +1635,7 @@
     let currentDebtAge = '30s';
     let currentModelProfile = 'Moderate';
     let currentFundFilter = 'ALL';
+    let currentInvestMode = 'SIP';
     let isAdminUnlocked = false;
     const ADMIN_PIN = '364539';
 
@@ -1586,6 +1722,35 @@
         mtg_free_note: '100% Complimentary Portfolio Health Check • Zero Obligation',
         btn_book_wa: 'Confirm & Send on WhatsApp',
         btn_book_email: 'Confirm & Send via Email',
+        ord_kicker: 'Instant Paperless Order Initiation',
+        ord_heading: 'Initiate SIP, Lumpsum, or STP Request',
+        ord_mode_lbl: '1. Select Investment Mode',
+        ord_mode_sip_d: 'Monthly Systematic',
+        ord_mode_lump: 'Lumpsum',
+        ord_mode_lump_d: 'One-Time Investment',
+        ord_mode_stp_d: 'Liquid → Equity Transfer',
+        ord_amt_lbl: 'Investment Amount (₹) *',
+        ord_kyc_lbl: 'KYC Status',
+        ord_kyc_yes: 'KYC Verified (Existing MF Investor)',
+        ord_kyc_no: 'New Investor (Need Paperless e-KYC)',
+        ord_scheme_lbl: 'Preferred Category / Mutual Fund Scheme',
+        ord_stp_src_lbl: 'STP Source Liquid / Ultra-Short Fund & Frequency',
+        slip_kicker: 'Official Order Request Slip',
+        slip_lbl_inv: 'Investor:',
+        slip_lbl_mob: 'Mobile:',
+        slip_lbl_sch: 'Scheme / Category:',
+        slip_lbl_stp: 'STP Source:',
+        slip_lbl_plat: 'Execution:',
+        btn_send_order_wa: 'Send Order on WhatsApp (+91 7984799594)',
+        btn_send_order_em: 'Send via Email',
+        btn_copy_slip: 'Copy Slip',
+        ph_inv_name: 'Enter your full name',
+        ph_mtg_slot: 'e.g., Tomorrow 5:30 PM or Saturday Morning',
+        ph_risk_name: 'e.g., Rajeshbhai Patel',
+        ph_risk_phone: 'e.g., +91 98250 XXXXX',
+        ph_risk_email: 'e.g., investor@email.com',
+        ph_risk_city: 'City (Rajkot)',
+        ph_risk_amt: '₹ Amount',
         poc_kicker: 'Wealth Creation Engine',
         poc_heading: 'Power of Compounding (POC)',
         poc_sub: 'Compare how a single lumpsum grows across Savings, Fixed Deposits, Debt, Balanced, and Equity Mutual Funds over 1 to 35 years.',
@@ -1812,6 +1977,35 @@
         mtg_free_note: '૧૦૦% નિઃશુલ્ક પોર્ટફોલિયો હેલ્થ ચેક • કોઈ બંધન નહીં',
         btn_book_wa: 'કન્ફર્મ કરો અને WhatsApp પર મોકલો',
         btn_book_email: 'કન્ફર્મ કરો અને ઈમેલ દ્વારા મોકલો',
+        ord_kicker: 'ત્વરિત પેપરલેસ ઓર્ડર શરૂઆત',
+        ord_heading: 'SIP, લમ્પસમ અથવા STP વિનંતી શરૂ કરો',
+        ord_mode_lbl: '૧. રોકાણનો પ્રકાર પસંદ કરો',
+        ord_mode_sip_d: 'માસિક નિયમિત SIP',
+        ord_mode_lump: 'લમ્પસમ',
+        ord_mode_lump_d: 'એકસાથે રોકાણ',
+        ord_mode_stp_d: 'લિક્વિડ → ઇક્વિટી ટ્રાન્સફર',
+        ord_amt_lbl: 'રોકાણની રકમ (₹) *',
+        ord_kyc_lbl: 'KYC સ્થિતિ',
+        ord_kyc_yes: 'KYC પૂર્ણ છે (વર્તમાન MF રોકાણકાર)',
+        ord_kyc_no: 'નવા રોકાણકાર (પેપરલેસ e-KYC જરૂરી)',
+        ord_scheme_lbl: 'પસંદગીની કેટેગરી / મ્યુચ્યુઅલ ફંડ સ્કીમ',
+        ord_stp_src_lbl: 'STP સોર્સ લિક્વિડ ફંડ અને તારીખ',
+        slip_kicker: 'સત્તાવાર ઓર્ડર વિનંતી સ્લિપ',
+        slip_lbl_inv: 'રોકાણકાર:',
+        slip_lbl_mob: 'મોબાઇલ:',
+        slip_lbl_sch: 'સ્કીમ / કેટેગરી:',
+        slip_lbl_stp: 'STP સોર્સ:',
+        slip_lbl_plat: 'પ્લેટફોર્મ:',
+        btn_send_order_wa: 'WhatsApp પર ઓર્ડર મોકલો (+91 7984799594)',
+        btn_send_order_em: 'ઈમેલ દ્વારા મોકલો',
+        btn_copy_slip: 'સ્લિપ કોપી કરો',
+        ph_inv_name: 'તમારું પૂરું નામ લખો',
+        ph_mtg_slot: 'દા.ત., આવતીકાલે સાંજે ૫:૩૦ અથવા શનિવારે સવારે',
+        ph_risk_name: 'દા.ત., રાજેશભાઈ પટેલ',
+        ph_risk_phone: 'દા.ત., +91 98250 XXXXX',
+        ph_risk_email: 'દા.ત., investor@email.com',
+        ph_risk_city: 'શહેર (રાજકોટ)',
+        ph_risk_amt: '₹ રકમ',
         poc_kicker: 'સંપત્તિ સર્જન એન્જિન',
         poc_heading: 'કમ્પાઉન્ડિંગની શક્તિ (POC)',
         poc_sub: '૧ થી ૩૫ વર્ષમાં બચત ખાતું, FD, ડેટ, બેલેન્સ્ડ અને ઇક્વિટી મ્યુચ્યુઅલ ફંડમાં એકસાથે રોકાણ કેવી રીતે વધે છે તેની સરખામણી કરો.',
@@ -2010,6 +2204,11 @@
         if (dict[key] !== undefined) el.textContent = dict[key];
       });
 
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (dict[key] !== undefined) el.placeholder = dict[key];
+      });
+
       document.querySelectorAll('[data-tab-label]').forEach(el => {
         const tabKey = el.getAttribute('data-tab-label');
         if (dict.tabs && dict.tabs[tabKey]) el.textContent = dict.tabs[tabKey];
@@ -2021,6 +2220,7 @@
       renderTabCheckboxes();
       renderRiskQuestions();
       calculateRiskProfile();
+      updateInvestSlip();
       updatePoc();
       updateInflation();
       initUsdInrChart();
@@ -2371,9 +2571,20 @@
       const name = document.getElementById('risk-name')?.value.trim();
       const phone = document.getElementById('risk-phone')?.value.trim();
       const email = document.getElementById('risk-email')?.value.trim();
-      if (name && document.getElementById('mtg-name')) document.getElementById('mtg-name').value = name;
-      if (phone && document.getElementById('mtg-phone')) document.getElementById('mtg-phone').value = phone;
+      const res = window.__latestRiskProfile || { profile: 'Moderate' };
+      if (name) {
+        if (document.getElementById('mtg-name')) document.getElementById('mtg-name').value = name;
+        if (document.getElementById('inv-client-name')) document.getElementById('inv-client-name').value = name;
+      }
+      if (phone) {
+        if (document.getElementById('mtg-phone')) document.getElementById('mtg-phone').value = phone;
+        if (document.getElementById('inv-client-phone')) document.getElementById('inv-client-phone').value = phone;
+      }
       if (email && document.getElementById('mtg-email')) document.getElementById('mtg-email').value = email;
+      if (document.getElementById('inv-scheme')) {
+        document.getElementById('inv-scheme').value = `${res.profile} Model Portfolio Allocation`;
+      }
+      updateInvestSlip();
       switchTab('invest');
       showToast(currentLang === 'gu' ? 'તમારી રિસ્ક પ્રોફાઇલ રોકાણ ડેસ્ક પર મોકલવામાં આવી છે.' : 'Your risk profile details have been carried forward.');
     }
@@ -2429,6 +2640,101 @@
           a.click();
         }
         showToast(currentLang === 'gu' ? 'ઈમેલ ડ્રાફ્ટ ખુલી ગયો છે અને વિગતો કોપી થઈ છે.' : 'Email compose opened & booking details copied to clipboard!');
+      }
+    }
+
+    function setInvestMode(mode) {
+      currentInvestMode = mode;
+      ['SIP', 'Lumpsum', 'STP'].forEach(m => {
+        const btn = document.getElementById(`inv-mode-${m}`);
+        if (btn) {
+          btn.className = m === mode
+            ? 'inv-mode-btn p-3 rounded-2xl border-2 border-royal-600 bg-blue-50/70 text-left transition'
+            : 'inv-mode-btn p-3 rounded-2xl border-2 border-slate-200 hover:border-royal-600 text-left transition';
+        }
+      });
+      const stpWrap = document.getElementById('inv-stp-source-wrap');
+      const stpRow = document.getElementById('slip-stp-row');
+      if (stpWrap) stpWrap.classList.toggle('hidden', mode !== 'STP');
+      if (stpRow) stpRow.classList.toggle('hidden', mode !== 'STP');
+      updateInvestSlip();
+    }
+
+    function setInvestQuickAmt(amt) {
+      const el = document.getElementById('inv-amount');
+      if (el) {
+        el.value = amt;
+        updateInvestSlip();
+      }
+    }
+
+    function updateInvestSlip() {
+      const name = document.getElementById('inv-client-name')?.value.trim() || (currentLang === 'gu' ? 'માનનીય રોકાણકાર' : 'Valued Investor');
+      const phone = document.getElementById('inv-client-phone')?.value.trim() || '—';
+      const amt = Math.max(500, parseFloat(document.getElementById('inv-amount')?.value) || 10000);
+      const kyc = document.getElementById('inv-kyc')?.value || 'KYC Verified';
+      const scheme = document.getElementById('inv-scheme')?.value.trim() || 'Flexi Cap Fund (Growth)';
+      const stpSrc = document.getElementById('inv-stp-source')?.value.trim() || '';
+
+      const modeBadge = document.getElementById('slip-mode-badge');
+      const kycText = document.getElementById('slip-kyc-text');
+      const amtDisp = document.getElementById('slip-amount-display');
+      const clientDisp = document.getElementById('slip-client-display');
+      const phoneDisp = document.getElementById('slip-phone-display');
+      const schemeDisp = document.getElementById('slip-scheme-display');
+      const stpDisp = document.getElementById('slip-stp-display');
+
+      if (modeBadge) modeBadge.textContent = `${currentInvestMode} ${currentLang === 'gu' ? 'વિનંતી' : 'Request'}`;
+      if (kycText) kycText.textContent = kyc;
+      if (amtDisp) amtDisp.textContent = currentInvestMode === 'SIP' ? `${formatINR(amt)}/mo` : formatINR(amt);
+      if (clientDisp) clientDisp.textContent = name;
+      if (phoneDisp) phoneDisp.textContent = phone;
+      if (schemeDisp) schemeDisp.textContent = scheme;
+      if (stpDisp) stpDisp.textContent = stpSrc;
+    }
+
+    function submitInvestOrder(channel) {
+      const name = document.getElementById('inv-client-name')?.value.trim();
+      const phone = document.getElementById('inv-client-phone')?.value.trim();
+      const amt = Math.max(500, parseFloat(document.getElementById('inv-amount')?.value) || 10000);
+      const kyc = document.getElementById('inv-kyc')?.value || 'KYC Verified';
+      const scheme = document.getElementById('inv-scheme')?.value.trim() || 'Diversified Equity Mutual Fund';
+      const stpSrc = document.getElementById('inv-stp-source')?.value.trim() || '';
+
+      if (!name || !phone) {
+        showToast(currentLang === 'gu' ? 'કૃપા કરીને રોકાણકારનું નામ અને મોબાઇલ નંબર દાખલ કરો.' : 'Please enter Investor Full Name and Mobile Number first.');
+        return;
+      }
+
+      const leads = getSavedLeads();
+      leads.unshift({
+        name,
+        phone,
+        email: '',
+        purpose: `${currentInvestMode} Order: ${formatINR(amt)} (${scheme})`,
+        mode: 'Order Request',
+        slot: kyc,
+        time: new Date().toLocaleString('en-IN')
+      });
+      localStorage.setItem('arn364539_leads', JSON.stringify(leads.slice(0, 50)));
+      refreshSavedLeadsUI();
+
+      const slipText = `Mutual Fund Investment Request (ARN-364539 | EUIN: E697401)\n----------------------------------------\n• Mode: ${currentInvestMode}\n• Investor Name: ${name}\n• Mobile: ${phone}\n• Amount: ${formatINR(amt)}${currentInvestMode === 'SIP' ? ' / month' : ''}\n• Scheme / Category: ${scheme}${currentInvestMode === 'STP' ? `\n• STP Source: ${stpSrc}` : ''}\n• KYC Status: ${kyc}\n• Platform: NSEInvest / CAMS / KFintech (Regular Plan)\n----------------------------------------\nDistributor: THUMAR ARVIND MANJIBHAI`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(slipText).catch(() => {});
+      }
+
+      if (channel === 'whatsapp') {
+        window.open(`https://wa.me/917984799594?text=${encodeURIComponent(slipText)}`, '_blank');
+        showToast(currentLang === 'gu' ? 'WhatsApp પર ઓર્ડર સ્લિપ ખુલી ગઈ છે.' : 'Opening WhatsApp with your order slip!');
+      } else if (channel === 'email') {
+        const subject = `MF ${currentInvestMode} Investment Request - ${name} (${formatINR(amt)})`;
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent('Arvind.Thumar@gmail.com')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(slipText)}`;
+        window.open(gmailUrl, '_blank');
+        showToast(currentLang === 'gu' ? 'ઈમેલ ડ્રાફ્ટ ખુલી ગયો છે.' : 'Email compose opened & order slip copied!');
+      } else {
+        showToast(currentLang === 'gu' ? 'ઓર્ડર સ્લિપ ક્લિપબોર્ડ પર કોપી થઈ ગઈ છે.' : 'Order request slip copied to clipboard!');
       }
     }
 
@@ -3011,6 +3317,10 @@
       const sipAmt = window.__latestGoalSip || 15000;
       if (document.getElementById('mtg-purpose')) document.getElementById('mtg-purpose').value = 'Retirement & Goal Planning Consultation';
       if (document.getElementById('mtg-slot')) document.getElementById('mtg-slot').value = `Goal: ${goalTitle} (~${formatINR(sipAmt)}/mo SIP)`;
+      setInvestMode('SIP');
+      if (document.getElementById('inv-amount')) document.getElementById('inv-amount').value = sipAmt;
+      if (document.getElementById('inv-scheme')) document.getElementById('inv-scheme').value = `Goal SIP: ${goalTitle}`;
+      updateInvestSlip();
       switchTab('invest');
       showToast(currentLang === 'gu' ? 'ગોલ SIP વિગતો રોકાણ ડેસ્ક પર ઉમેરાઈ ગઈ છે.' : 'Goal SIP details pre-filled in Invest / Connect tab!');
     }
@@ -3232,6 +3542,10 @@
       const amt = parseFloat(document.getElementById('model-amount')?.value) || 1000000;
       if (document.getElementById('mtg-purpose')) document.getElementById('mtg-purpose').value = 'New Mutual Fund Portfolio Setup';
       if (document.getElementById('mtg-slot')) document.getElementById('mtg-slot').value = `${currentModelProfile} Model Portfolio (${formatCompactINR(amt)})`;
+      setInvestMode('Lumpsum');
+      if (document.getElementById('inv-amount')) document.getElementById('inv-amount').value = amt;
+      if (document.getElementById('inv-scheme')) document.getElementById('inv-scheme').value = `${currentModelProfile} Model Portfolio Allocation`;
+      updateInvestSlip();
       switchTab('invest');
       showToast(currentLang === 'gu' ? 'મોડેલ પોર્ટફોલિયો વિગતો રોકાણ ડેસ્ક પર મોકલાઈ.' : 'Model portfolio pre-filled in Invest / Connect tab!');
     }
@@ -3274,6 +3588,8 @@
 
     function inquireFund(schemeName) {
       if (document.getElementById('mtg-slot')) document.getElementById('mtg-slot').value = `Scheme Inquiry: ${schemeName}`;
+      if (document.getElementById('inv-scheme')) document.getElementById('inv-scheme').value = schemeName;
+      updateInvestSlip();
       switchTab('invest');
       showToast(`${schemeName} selected for consultation.`);
     }
