@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Mutual Fund Multi-Asset Screener & SIP Calculator (v2 - Capture Ratios)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 9999px;
+      background: #0f766e;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #0f766e;
+      background-color: #f0fdfa;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen">
+  <div class="max-w-[1750px] mx-auto p-4 sm:p-6 lg:p-8">
+    
+    <!-- Top Header -->
+    <header class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-5 gap-4">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-teal-700 text-white text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wider">Regular Plans &bull; v2.0</span>
+          <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-medium">Equity &bull; Debt &bull; Hybrid</span>
+          <span class="text-xs bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-medium">Upside / Downside Capture + Rolling Returns + SIP Simulator</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-1">Comprehensive Mutual Fund Screener & SIP Simulator</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Multi-asset screening across 20 Indian mutual fund categories featuring Upside & Downside Capture Ratios, 3Y & 5Y Rolling Returns, stress-test liquidity, and interactive SIP projections.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 shadow-sm transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Export CSV
+        </button>
+        <button id="downloadHtmlBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-xs font-medium shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Download HTML Tool
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Asset Class Tabs & Sub-Category Selector -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-3.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Asset Class:</span>
+          <button class="asset-tab px-4 py-2 text-xs font-bold rounded-lg bg-teal-700 text-white shadow-sm transition" data-asset="Equity">
+            Equity Funds (8 Categories)
+          </button>
+          <button class="asset-tab px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-asset="Debt">
+            Debt Funds (7 Categories)
+          </button>
+          <button class="asset-tab px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-asset="Hybrid">
+            Hybrid Funds (5 Categories)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+          <span class="font-medium text-slate-600">Normalization:</span>
+          <select id="scalingAlgorithm" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-600">
+            <option value="percentile" selected>Percentile Rank (Outlier Proof)</option>
+            <option value="minmax">Min-Max Linear (0-100)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Sub-Category Pills -->
+      <div class="flex items-center gap-2 flex-wrap" id="subCategoryContainer">
+      </div>
+    </div>
+
+    <!-- Presets Bar -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap" id="presetsContainer">
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center cursor-pointer text-xs font-medium text-slate-700">
+            <input type="checkbox" id="penaltyMissing" class="rounded border-slate-300 text-teal-600 shadow-sm focus:ring-teal-500 mr-1.5" checked>
+            Penalize missing data points
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Screener Grid: Sliders & Rankings -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+      <!-- Criteria Sliders Panel (5 Cols) -->
+      <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-teal-600"></i> Criteria Weightings (0 - 15)
+          </h2>
+          <span class="text-xs text-slate-500" id="activeCriteriaCount">0 criteria active</span>
+        </div>
+        <div class="space-y-4 max-h-[680px] overflow-y-auto pr-2 custom-scroll" id="slidersContainer">
+        </div>
+      </div>
+
+      <!-- Rankings Panel (7 Cols) -->
+      <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2" id="rankingTitle">
+              <i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Category Ranking
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Regular plan performance, capture asymmetry & risk-adjusted standing</p>
+          </div>
+          <div class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded border border-teal-200">
+            Top 5 Highlighted
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-1 overflow-y-auto max-h-[680px] pr-1 custom-scroll" id="rankingCardsContainer">
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive SIP Performance Simulator Section -->
+    <div class="bg-white p-6 rounded-xl border border-teal-200 shadow-sm mb-8 ring-1 ring-teal-50">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 mb-5 gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-teal-100 text-teal-800 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Interactive Wealth Tool</span>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-teal-600"></i> Fund-Specific SIP Performance Simulator
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Select any scheme from the dropdown to auto-load its historical 5Y CAGR & 5Y Median Rolling Return, or enter your own expected CAGR.</p>
+        </div>
+        <button id="addSipComparisonBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 rounded-lg text-xs font-semibold transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Scheme to Side-by-Side Comparison
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SIP Controls (5 Cols) -->
+        <div class="lg:col-span-5 space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. Select Mutual Fund Scheme (All Categories)</label>
+            <select id="sipFundSelect" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </select>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500" id="sipFundMeta">
+              <span>Category: -- | Regular TER: --%</span>
+              <button id="useFundHistBtn" class="text-teal-700 font-semibold hover:underline">Use Fund's 5Y Rolling Return</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Monthly SIP (₹)</label>
+              <input type="number" id="sipAmount" value="25000" min="500" step="500" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. Annual Step-Up (%)</label>
+              <input type="number" id="sipStepUp" value="10" min="0" max="50" step="1" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">4. Expected Return (% p.a.)</label>
+              <input type="number" id="sipReturnRate" value="14.5" min="1" max="40" step="0.1" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">5. Investment Period (Years)</label>
+              <input type="number" id="sipYears" value="15" min="1" max="40" step="1" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">6. Initial Lumpsum Top-Up (Optional ₹)</label>
+            <input type="number" id="sipLumpsum" value="0" min="0" step="10000" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+        </div>
+
+        <!-- SIP Results & Trajectory (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase">Total Amount Invested</span>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1 font-mono" id="sipTotalInvested">₹0</div>
+              <span class="text-[10px] text-slate-400" id="sipInvestedNote">Across 180 monthly installments</span>
+            </div>
+            <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+              <span class="text-[11px] font-semibold text-emerald-700 uppercase">Estimated Wealth Gain</span>
+              <div class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1 font-mono" id="sipWealthGain">₹0</div>
+              <span class="text-[10px] text-emerald-600" id="sipMultiplierNote">0.00x wealth multiplier</span>
+            </div>
+            <div class="bg-teal-700 p-3.5 rounded-xl text-white shadow-sm">
+              <span class="text-[11px] font-semibold text-teal-100 uppercase">Projected Corpus Value</span>
+              <div class="text-lg sm:text-xl font-extrabold mt-1 font-mono" id="sipFinalCorpus">₹0</div>
+              <span class="text-[10px] text-teal-200" id="sipCorpusRateNote">@ 14.5% p.a. compounding</span>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <div class="bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wider flex justify-between">
+              <span>Year-by-Year Corpus Trajectory</span>
+              <span id="sipSelectedFundBadge" class="text-teal-700">Selected Fund</span>
+            </div>
+            <div class="max-h-[210px] overflow-y-auto custom-scroll">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px]">
+                  <tr>
+                    <th class="py-2 px-3">Year</th>
+                    <th class="py-2 px-3 text-right">Monthly SIP</th>
+                    <th class="py-2 px-3 text-right">Cumulative Invested</th>
+                    <th class="py-2 px-3 text-right">Est. Gains</th>
+                    <th class="py-2 px-3 text-right">Year-End Value</th>
+                  </tr>
+                </thead>
+                <tbody id="sipScheduleBody" class="divide-y divide-slate-100 font-mono text-[11px]">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sipComparisonContainer" class="hidden border border-indigo-200 bg-indigo-50/40 rounded-lg p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Multi-Fund SIP Comparison (Same SIP Amount & Horizon)
+              </span>
+              <button id="clearSipComparisonBtn" class="text-[11px] text-rose-600 hover:underline font-medium">Clear Basket</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase text-indigo-700 border-b border-indigo-200">
+                  <tr>
+                    <th class="py-1.5 px-2">Scheme Name</th>
+                    <th class="py-1.5 px-2">Category</th>
+                    <th class="py-1.5 px-2 text-right">Assumed CAGR</th>
+                    <th class="py-1.5 px-2 text-right">Projected Corpus</th>
+                    <th class="py-1.5 px-2 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="sipComparisonBody" class="divide-y divide-indigo-100 text-[11px]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Editable Fund Data Matrix -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="table" class="w-5 h-5 text-teal-600"></i> Regular Plan Scheme Data Matrix
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Every numeric cell is inline-editable (<span class="font-semibold text-teal-700">click & type</span>). Blank cells are excluded from scoring unless missing-data penalty is active.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resetDataBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-medium border border-slate-300 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Original Data
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-lg">
+        <table class="w-full text-xs text-left text-slate-700 whitespace-nowrap" id="dataTable">
+          <thead class="text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-600 border-b border-slate-200" id="tableHead">
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white" id="tableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER DATASET (REGULAR PLANS + UPSIDE/DOWNSIDE CAPTURE RATIOS)
+    // =========================================================================
+    const initialFundDatabase = {
+      Equity: {
+        "Large Cap": [
+          { id: "lc1", name: "Nippon India Large Cap Fund", ret3y: 17.8, ret5y: 18.4, ret10y: 14.9, alpha3y: 4.1, roll3yMed: 16.5, roll3yBeat: 84, roll5yMed: 15.8, roll5yBeat: 88, upsideCap: 108, downsideCap: 88, sharpe: 1.18, sortino: 1.72, beta: 0.94, maxDd: 14.2, ter: 1.58, aum: 34200, ptr: 24, tenure: 8.5, activeShare: 56 },
+          { id: "lc2", name: "ICICI Pru Bluechip Fund", ret3y: 16.4, ret5y: 16.9, ret10y: 14.5, alpha3y: 3.2, roll3yMed: 15.4, roll3yBeat: 81, roll5yMed: 14.9, roll5yBeat: 85, upsideCap: 102, downsideCap: 84, sharpe: 1.15, sortino: 1.68, beta: 0.90, maxDd: 13.1, ter: 1.48, aum: 64500, ptr: 19, tenure: 7.2, activeShare: 48 },
+          { id: "lc3", name: "HDFC Top 100 Fund", ret3y: 15.9, ret5y: 16.5, ret10y: 13.8, alpha3y: 2.8, roll3yMed: 14.9, roll3yBeat: 76, roll5yMed: 14.2, roll5yBeat: 79, upsideCap: 101, downsideCap: 89, sharpe: 1.10, sortino: 1.60, beta: 0.92, maxDd: 13.8, ter: 1.61, aum: 37100, ptr: 22, tenure: 5.0, activeShare: 51 },
+          { id: "lc4", name: "Canara Robeco Bluechip Equity", ret3y: 14.6, ret5y: 15.2, ret10y: 14.1, alpha3y: 1.9, roll3yMed: 14.5, roll3yBeat: 79, roll5yMed: 14.6, roll5yBeat: 83, upsideCap: 94, downsideCap: 79, sharpe: 1.08, sortino: 1.55, beta: 0.87, maxDd: 12.4, ter: 1.68, aum: 14800, ptr: 31, tenure: 6.4, activeShare: 53 },
+          { id: "lc5", name: "SBI Bluechip Fund", ret3y: 13.8, ret5y: 14.7, ret10y: 13.2, alpha3y: 1.1, roll3yMed: 13.8, roll3yBeat: 72, roll5yMed: 13.6, roll5yBeat: 75, upsideCap: 92, downsideCap: 85, sharpe: 1.01, sortino: 1.48, beta: 0.89, maxDd: 13.5, ter: 1.52, aum: 51200, ptr: 26, tenure: 9.0, activeShare: 46 }
+        ],
+        "Large & Mid Cap": [
+          { id: "lm1", name: "Motilal Oswal Large & Midcap", ret3y: 24.5, ret5y: 21.8, ret10y: null, alpha3y: 7.4, roll3yMed: 21.2, roll3yBeat: 86, roll5yMed: 19.5, roll5yBeat: 89, upsideCap: 116, downsideCap: 86, sharpe: 1.32, sortino: 1.95, beta: 0.96, maxDd: 16.5, ter: 1.72, aum: 7200, ptr: 48, tenure: 5.1, activeShare: 74 },
+          { id: "lm2", name: "ICICI Pru Large & Mid Cap", ret3y: 21.6, ret5y: 21.4, ret10y: 16.5, alpha3y: 5.8, roll3yMed: 19.8, roll3yBeat: 85, roll5yMed: 18.2, roll5yBeat: 87, upsideCap: 109, downsideCap: 81, sharpe: 1.28, sortino: 1.88, beta: 0.91, maxDd: 14.8, ter: 1.65, aum: 17900, ptr: 34, tenure: 6.5, activeShare: 68 },
+          { id: "lm3", name: "Kotak Equity Opportunities", ret3y: 19.2, ret5y: 19.5, ret10y: 16.2, alpha3y: 3.9, roll3yMed: 18.1, roll3yBeat: 82, roll5yMed: 17.4, roll5yBeat: 86, upsideCap: 102, downsideCap: 80, sharpe: 1.21, sortino: 1.79, beta: 0.89, maxDd: 14.2, ter: 1.60, aum: 25600, ptr: 28, tenure: 11.2, activeShare: 64 },
+          { id: "lm4", name: "Mirae Asset Large & Midcap", ret3y: 16.8, ret5y: 18.9, ret10y: 17.8, alpha3y: 2.1, roll3yMed: 17.6, roll3yBeat: 80, roll5yMed: 18.5, roll5yBeat: 91, upsideCap: 98, downsideCap: 88, sharpe: 1.12, sortino: 1.64, beta: 0.93, maxDd: 15.6, ter: 1.56, aum: 39800, ptr: 39, tenure: 10.5, activeShare: 61 },
+          { id: "lm5", name: "HDFC Large and Mid Cap", ret3y: 20.4, ret5y: 20.8, ret10y: 15.6, alpha3y: 4.6, roll3yMed: 18.9, roll3yBeat: 81, roll5yMed: 17.1, roll5yBeat: 82, upsideCap: 107, downsideCap: 87, sharpe: 1.22, sortino: 1.76, beta: 0.95, maxDd: 15.9, ter: 1.69, aum: 23400, ptr: 25, tenure: 5.8, activeShare: 66 }
+        ],
+        "Flexi Cap": [
+          { id: "fc1", name: "HDFC Flexi Cap Fund", ret3y: 19.8, ret5y: 20.4, ret10y: 16.5, alpha3y: 6.2, roll3yMed: 18.5, roll3yBeat: 87, roll5yMed: 17.2, roll5yBeat: 88, upsideCap: 108, downsideCap: 78, sharpe: 1.31, sortino: 1.92, beta: 0.88, maxDd: 13.5, ter: 1.46, aum: 66500, ptr: 27, tenure: 4.2, activeShare: 62 },
+          { id: "fc2", name: "Parag Parikh Flexi Cap Fund", ret3y: 17.9, ret5y: 19.6, ret10y: 17.9, alpha3y: 4.5, roll3yMed: 18.2, roll3yBeat: 91, roll5yMed: 18.6, roll5yBeat: 95, upsideCap: 97, downsideCap: 66, sharpe: 1.38, sortino: 2.05, beta: 0.76, maxDd: 11.2, ter: 1.33, aum: 84200, ptr: 12, tenure: 11.5, activeShare: 78 },
+          { id: "fc3", name: "JM Flexicap Fund", ret3y: 23.4, ret5y: 21.9, ret10y: 17.1, alpha3y: 7.8, roll3yMed: 20.1, roll3yBeat: 84, roll5yMed: 18.0, roll5yBeat: 85, upsideCap: 118, downsideCap: 89, sharpe: 1.34, sortino: 1.96, beta: 0.96, maxDd: 16.4, ter: 1.81, aum: 4950, ptr: 65, tenure: 4.8, activeShare: 76 },
+          { id: "fc4", name: "ICICI Pru Flexicap Fund", ret3y: 18.5, ret5y: 18.2, ret10y: null, alpha3y: 4.1, roll3yMed: 17.4, roll3yBeat: 82, roll5yMed: 16.8, roll5yBeat: 84, upsideCap: 103, downsideCap: 82, sharpe: 1.20, sortino: 1.75, beta: 0.89, maxDd: 14.1, ter: 1.66, aum: 16900, ptr: 36, tenure: 3.5, activeShare: 65 },
+          { id: "fc5", name: "Kotak Flexicap Fund", ret3y: 15.4, ret5y: 15.8, ret10y: 15.1, alpha3y: 1.6, roll3yMed: 14.8, roll3yBeat: 76, roll5yMed: 15.2, roll5yBeat: 81, upsideCap: 93, downsideCap: 84, sharpe: 1.07, sortino: 1.56, beta: 0.87, maxDd: 13.9, ter: 1.49, aum: 51400, ptr: 21, tenure: 12.0, activeShare: 58 }
+        ],
+        "Multi Cap": [
+          { id: "mc1", name: "Nippon India Multi Cap Fund", ret3y: 24.1, ret5y: 23.5, ret10y: 16.8, alpha3y: 6.9, roll3yMed: 21.5, roll3yBeat: 88, roll5yMed: 19.4, roll5yBeat: 89, upsideCap: 114, downsideCap: 83, sharpe: 1.35, sortino: 1.98, beta: 0.94, maxDd: 15.8, ter: 1.59, aum: 38400, ptr: 29, tenure: 8.8, activeShare: 72 },
+          { id: "mc2", name: "ICICI Pru Multicap Fund", ret3y: 21.2, ret5y: 20.6, ret10y: 16.1, alpha3y: 4.7, roll3yMed: 19.1, roll3yBeat: 83, roll5yMed: 17.8, roll5yBeat: 85, upsideCap: 106, downsideCap: 81, sharpe: 1.25, sortino: 1.82, beta: 0.90, maxDd: 14.9, ter: 1.68, aum: 14200, ptr: 38, tenure: 5.5, activeShare: 69 },
+          { id: "mc3", name: "Mahindra Manulife Multi Cap", ret3y: 20.8, ret5y: 21.4, ret10y: null, alpha3y: 4.4, roll3yMed: 19.6, roll3yBeat: 84, roll5yMed: 18.5, roll5yBeat: 87, upsideCap: 105, downsideCap: 84, sharpe: 1.24, sortino: 1.80, beta: 0.93, maxDd: 15.4, ter: 1.84, aum: 4850, ptr: 44, tenure: 6.1, activeShare: 73 },
+          { id: "mc4", name: "Quant Active Fund (Multi Cap)", ret3y: 18.6, ret5y: 24.2, ret10y: 18.9, alpha3y: 2.5, roll3yMed: 21.8, roll3yBeat: 86, roll5yMed: 21.2, roll5yBeat: 92, upsideCap: 112, downsideCap: 98, sharpe: 1.18, sortino: 1.71, beta: 1.04, maxDd: 18.6, ter: 1.75, aum: 10900, ptr: 145, tenure: 6.8, activeShare: 81 }
+        ],
+        "Mid Cap": [
+          { id: "mid1", name: "Motilal Oswal Midcap Fund", ret3y: 28.4, ret5y: 26.8, ret10y: 19.2, alpha3y: 8.6, roll3yMed: 24.5, roll3yBeat: 89, roll5yMed: 22.1, roll5yBeat: 91, upsideCap: 119, downsideCap: 80, sharpe: 1.42, sortino: 2.10, beta: 0.92, maxDd: 16.8, ter: 1.62, aum: 22800, ptr: 58, tenure: 5.2, activeShare: 82, stressDays: 11 },
+          { id: "mid2", name: "Edelweiss Mid Cap Fund", ret3y: 24.8, ret5y: 24.2, ret10y: 19.5, alpha3y: 5.8, roll3yMed: 22.4, roll3yBeat: 87, roll5yMed: 20.8, roll5yBeat: 90, upsideCap: 111, downsideCap: 83, sharpe: 1.34, sortino: 1.96, beta: 0.94, maxDd: 16.2, ter: 1.74, aum: 8100, ptr: 41, tenure: 6.7, activeShare: 75, stressDays: 4 },
+          { id: "mid3", name: "HDFC Mid-Cap Opportunities", ret3y: 24.1, ret5y: 23.9, ret10y: 18.8, alpha3y: 5.4, roll3yMed: 21.8, roll3yBeat: 86, roll5yMed: 19.9, roll5yBeat: 89, upsideCap: 107, downsideCap: 77, sharpe: 1.36, sortino: 2.01, beta: 0.89, maxDd: 15.1, ter: 1.44, aum: 76400, ptr: 18, tenure: 17.0, activeShare: 71, stressDays: 24 },
+          { id: "mid4", name: "Invesco India Mid Cap Fund", ret3y: 25.2, ret5y: 22.8, ret10y: 18.6, alpha3y: 6.2, roll3yMed: 21.1, roll3yBeat: 85, roll5yMed: 19.4, roll5yBeat: 88, upsideCap: 110, downsideCap: 81, sharpe: 1.33, sortino: 1.95, beta: 0.91, maxDd: 15.7, ter: 1.79, aum: 5900, ptr: 46, tenure: 5.9, activeShare: 77, stressDays: 3 },
+          { id: "mid5", name: "Nippon India Growth Fund", ret3y: 23.9, ret5y: 23.4, ret10y: 18.4, alpha3y: 5.1, roll3yMed: 21.5, roll3yBeat: 85, roll5yMed: 19.6, roll5yBeat: 87, upsideCap: 108, downsideCap: 82, sharpe: 1.31, sortino: 1.90, beta: 0.93, maxDd: 16.0, ter: 1.58, aum: 34900, ptr: 27, tenure: 8.1, activeShare: 70, stressDays: 9 }
+        ],
+        "Small Cap": [
+          { id: "sc1", name: "Bandhan Small Cap Fund", ret3y: 27.6, ret5y: 25.4, ret10y: null, alpha3y: 7.9, roll3yMed: 24.2, roll3yBeat: 88, roll5yMed: 22.5, roll5yBeat: 90, upsideCap: 116, downsideCap: 79, sharpe: 1.38, sortino: 2.02, beta: 0.91, maxDd: 17.4, ter: 1.72, aum: 9400, ptr: 36, tenure: 4.5, activeShare: 85, stressDays: 9 },
+          { id: "sc2", name: "Nippon India Small Cap Fund", ret3y: 24.5, ret5y: 26.9, ret10y: 21.4, alpha3y: 5.2, roll3yMed: 24.8, roll3yBeat: 91, roll5yMed: 23.6, roll5yBeat: 94, upsideCap: 110, downsideCap: 82, sharpe: 1.36, sortino: 1.98, beta: 0.92, maxDd: 17.9, ter: 1.43, aum: 61800, ptr: 19, tenure: 11.4, activeShare: 79, stressDays: 29 },
+          { id: "sc3", name: "Invesco India Smallcap Fund", ret3y: 25.1, ret5y: 24.2, ret10y: null, alpha3y: 5.8, roll3yMed: 22.6, roll3yBeat: 87, roll5yMed: 21.4, roll5yBeat: 89, upsideCap: 109, downsideCap: 80, sharpe: 1.34, sortino: 1.94, beta: 0.90, maxDd: 16.8, ter: 1.78, aum: 5800, ptr: 34, tenure: 5.8, activeShare: 83, stressDays: 7 },
+          { id: "sc4", name: "Quant Small Cap Fund", ret3y: 23.8, ret5y: 28.4, ret10y: 19.8, alpha3y: 4.5, roll3yMed: 25.1, roll3yBeat: 86, roll5yMed: 24.2, roll5yBeat: 91, upsideCap: 115, downsideCap: 97, sharpe: 1.24, sortino: 1.81, beta: 1.05, maxDd: 21.2, ter: 1.62, aum: 26500, ptr: 112, tenure: 6.5, activeShare: 86, stressDays: 22 },
+          { id: "sc5", name: "Axis Small Cap Fund", ret3y: 19.4, ret5y: 21.5, ret10y: 19.1, alpha3y: 1.8, roll3yMed: 20.4, roll3yBeat: 84, roll5yMed: 20.1, roll5yBeat: 88, upsideCap: 95, downsideCap: 71, sharpe: 1.21, sortino: 1.79, beta: 0.83, maxDd: 14.6, ter: 1.56, aum: 23900, ptr: 16, tenure: 7.2, activeShare: 80, stressDays: 14 }
+        ],
+        "Value / Contra": [
+          { id: "vc1", name: "SBI Contra Fund", ret3y: 22.8, ret5y: 24.6, ret10y: 17.5, alpha3y: 6.8, roll3yMed: 21.4, roll3yBeat: 89, roll5yMed: 20.2, roll5yBeat: 91, upsideCap: 108, downsideCap: 74, sharpe: 1.39, sortino: 2.04, beta: 0.87, maxDd: 13.8, ter: 1.54, aum: 41200, ptr: 42, tenure: 6.4, activeShare: 74 },
+          { id: "vc2", name: "ICICI Pru Value Discovery", ret3y: 21.4, ret5y: 22.5, ret10y: 16.9, alpha3y: 5.6, roll3yMed: 19.8, roll3yBeat: 86, roll5yMed: 18.6, roll5yBeat: 88, upsideCap: 104, downsideCap: 72, sharpe: 1.35, sortino: 1.97, beta: 0.84, maxDd: 13.2, ter: 1.56, aum: 49800, ptr: 29, tenure: 8.2, activeShare: 71 },
+          { id: "vc3", name: "Bandhan Sterling Value Fund", ret3y: 20.2, ret5y: 22.9, ret10y: 16.6, alpha3y: 4.5, roll3yMed: 19.5, roll3yBeat: 83, roll5yMed: 18.2, roll5yBeat: 85, upsideCap: 105, downsideCap: 83, sharpe: 1.26, sortino: 1.84, beta: 0.92, maxDd: 15.4, ter: 1.71, aum: 10200, ptr: 31, tenure: 7.5, activeShare: 76 },
+          { id: "vc4", name: "Templeton India Value Fund", ret3y: 19.6, ret5y: 21.8, ret10y: 15.8, alpha3y: 4.1, roll3yMed: 18.7, roll3yBeat: 81, roll5yMed: 17.4, roll5yBeat: 83, upsideCap: 102, downsideCap: 81, sharpe: 1.22, sortino: 1.78, beta: 0.89, maxDd: 14.9, ter: 1.82, aum: 2350, ptr: 22, tenure: 5.9, activeShare: 75 }
+        ],
+        "ELSS (Tax Saver)": [
+          { id: "el1", name: "SBI Long Term Equity Fund", ret3y: 22.4, ret5y: 21.2, ret10y: 15.9, alpha3y: 6.4, roll3yMed: 19.6, roll3yBeat: 86, roll5yMed: 17.8, roll5yBeat: 87, upsideCap: 109, downsideCap: 77, sharpe: 1.34, sortino: 1.95, beta: 0.88, maxDd: 13.6, ter: 1.58, aum: 28400, ptr: 18, tenure: 8.4, activeShare: 66 },
+          { id: "el2", name: "Motilal Oswal ELSS Tax Saver", ret3y: 23.6, ret5y: 20.4, ret10y: 16.5, alpha3y: 7.2, roll3yMed: 19.9, roll3yBeat: 84, roll5yMed: 17.5, roll5yBeat: 85, upsideCap: 114, downsideCap: 84, sharpe: 1.31, sortino: 1.91, beta: 0.94, maxDd: 15.8, ter: 1.76, aum: 4100, ptr: 49, tenure: 5.1, activeShare: 75 },
+          { id: "el3", name: "Parag Parikh ELSS Tax Saver", ret3y: 18.8, ret5y: 20.1, ret10y: null, alpha3y: 4.8, roll3yMed: 18.9, roll3yBeat: 90, roll5yMed: 18.8, roll5yBeat: 93, upsideCap: 99, downsideCap: 68, sharpe: 1.39, sortino: 2.06, beta: 0.78, maxDd: 11.5, ter: 1.69, aum: 4650, ptr: 11, tenure: 5.4, activeShare: 74 },
+          { id: "el4", name: "HDFC ELSS Tax Saver", ret3y: 20.9, ret5y: 19.8, ret10y: 15.1, alpha3y: 5.3, roll3yMed: 18.4, roll3yBeat: 82, roll5yMed: 16.6, roll5yBeat: 83, upsideCap: 106, downsideCap: 80, sharpe: 1.28, sortino: 1.86, beta: 0.89, maxDd: 14.0, ter: 1.64, aum: 16200, ptr: 25, tenure: 4.3, activeShare: 63 },
+          { id: "el5", name: "Mirae Asset ELSS Tax Saver", ret3y: 17.2, ret5y: 18.6, ret10y: 17.4, alpha3y: 2.4, roll3yMed: 17.8, roll3yBeat: 83, roll5yMed: 18.1, roll5yBeat: 89, upsideCap: 98, downsideCap: 87, sharpe: 1.15, sortino: 1.68, beta: 0.92, maxDd: 15.1, ter: 1.57, aum: 25800, ptr: 37, tenure: 9.1, activeShare: 60 }
+        ]
+      },
+      Debt: {
+        "Liquid Funds": [
+          { id: "lq1", name: "Nippon India Liquid Fund", ret1y: 7.28, ret3y: 6.42, ret5y: 5.48, roll3yMed: 6.15, roll3yBeat: 88, roll5yMed: 5.42, roll5yBeat: 86, ytm: 7.18, modDur: 0.12, aaaPct: 100, ter: 0.32, aum: 31400, sharpe: 2.45, maxDd: 0.02 },
+          { id: "lq2", name: "HDFC Liquid Fund", ret1y: 7.24, ret3y: 6.38, ret5y: 5.42, roll3yMed: 6.10, roll3yBeat: 85, roll5yMed: 5.38, roll5yBeat: 84, ytm: 7.15, modDur: 0.11, aaaPct: 100, ter: 0.30, aum: 56200, sharpe: 2.40, maxDd: 0.02 },
+          { id: "lq3", name: "ICICI Pru Liquid Fund", ret1y: 7.26, ret3y: 6.40, ret5y: 5.45, roll3yMed: 6.12, roll3yBeat: 86, roll5yMed: 5.40, roll5yBeat: 85, ytm: 7.16, modDur: 0.12, aaaPct: 100, ter: 0.29, aum: 48900, sharpe: 2.42, maxDd: 0.02 },
+          { id: "lq4", name: "SBI Liquid Fund", ret1y: 7.21, ret3y: 6.35, ret5y: 5.39, roll3yMed: 6.08, roll3yBeat: 83, roll5yMed: 5.35, roll5yBeat: 82, ytm: 7.12, modDur: 0.10, aaaPct: 100, ter: 0.31, aum: 64100, sharpe: 2.38, maxDd: 0.01 }
+        ],
+        "Ultra Short / Low Duration": [
+          { id: "us1", name: "Aditya Birla SL Savings Fund", ret1y: 7.65, ret3y: 6.78, ret5y: 6.12, roll3yMed: 6.54, roll3yBeat: 89, roll5yMed: 6.08, roll5yBeat: 90, ytm: 7.62, modDur: 0.44, aaaPct: 94.5, ter: 0.54, aum: 18400, sharpe: 2.15, maxDd: 0.18 },
+          { id: "us2", name: "ICICI Pru Savings Fund", ret1y: 7.62, ret3y: 6.74, ret5y: 6.18, roll3yMed: 6.51, roll3yBeat: 87, roll5yMed: 6.14, roll5yBeat: 91, ytm: 7.58, modDur: 0.48, aaaPct: 96.2, ter: 0.52, aum: 22100, sharpe: 2.18, maxDd: 0.15 },
+          { id: "us3", name: "HDFC Ultra Short Term Fund", ret1y: 7.45, ret3y: 6.55, ret5y: 5.88, roll3yMed: 6.32, roll3yBeat: 84, roll5yMed: 5.82, roll5yBeat: 85, ytm: 7.42, modDur: 0.38, aaaPct: 98.0, ter: 0.68, aum: 14900, sharpe: 2.10, maxDd: 0.12 },
+          { id: "us4", name: "Kotak Low Duration Fund", ret1y: 7.48, ret3y: 6.52, ret5y: 5.95, roll3yMed: 6.28, roll3yBeat: 82, roll5yMed: 5.89, roll5yBeat: 84, ytm: 7.54, modDur: 0.82, aaaPct: 92.8, ter: 0.85, aum: 11600, sharpe: 1.95, maxDd: 0.28 }
+        ],
+        "Short Duration": [
+          { id: "sd1", name: "ICICI Pru Short Term Fund", ret1y: 8.15, ret3y: 6.95, ret5y: 6.82, roll3yMed: 6.84, roll3yBeat: 90, roll5yMed: 6.76, roll5yBeat: 92, ytm: 7.74, modDur: 2.35, aaaPct: 93.4, ter: 1.05, aum: 19800, sharpe: 1.85, maxDd: 0.65 },
+          { id: "sd2", name: "HDFC Short Term Debt Fund", ret1y: 8.08, ret3y: 6.82, ret5y: 6.74, roll3yMed: 6.71, roll3yBeat: 88, roll5yMed: 6.68, roll5yBeat: 89, ytm: 7.68, modDur: 2.48, aaaPct: 95.8, ter: 0.74, aum: 14600, sharpe: 1.82, maxDd: 0.72 },
+          { id: "sd3", name: "Axis Short Term Fund", ret1y: 7.92, ret3y: 6.64, ret5y: 6.52, roll3yMed: 6.55, roll3yBeat: 83, roll5yMed: 6.45, roll5yBeat: 85, ytm: 7.61, modDur: 2.25, aaaPct: 96.5, ter: 0.96, aum: 8900, sharpe: 1.76, maxDd: 0.68 },
+          { id: "sd4", name: "SBI Short Term Debt Fund", ret1y: 7.85, ret3y: 6.58, ret5y: 6.44, roll3yMed: 6.48, roll3yBeat: 81, roll5yMed: 6.38, roll5yBeat: 82, ytm: 7.55, modDur: 2.40, aaaPct: 97.2, ter: 0.84, aum: 13400, sharpe: 1.74, maxDd: 0.70 }
+        ],
+        "Medium Duration": [
+          { id: "md1", name: "ICICI Pru Medium Term Bond", ret1y: 8.65, ret3y: 7.12, ret5y: 7.25, roll3yMed: 7.05, roll3yBeat: 87, roll5yMed: 7.18, roll5yBeat: 89, ytm: 8.12, modDur: 3.65, aaaPct: 78.5, ter: 1.38, aum: 6400, sharpe: 1.65, maxDd: 1.25 },
+          { id: "md2", name: "HDFC Medium Term Debt Fund", ret1y: 8.42, ret3y: 6.88, ret5y: 7.04, roll3yMed: 6.82, roll3yBeat: 84, roll5yMed: 6.95, roll5yBeat: 86, ytm: 7.98, modDur: 3.78, aaaPct: 82.0, ter: 1.28, aum: 4200, sharpe: 1.60, maxDd: 1.32 },
+          { id: "md3", name: "SBI Magnum Medium Duration", ret1y: 8.54, ret3y: 7.04, ret5y: 7.18, roll3yMed: 6.96, roll3yBeat: 86, roll5yMed: 7.10, roll5yBeat: 88, ytm: 8.05, modDur: 3.55, aaaPct: 80.4, ter: 1.22, aum: 6850, sharpe: 1.64, maxDd: 1.18 },
+          { id: "md4", name: "Kotak Medium Term Fund", ret1y: 8.25, ret3y: 6.65, ret5y: 6.72, roll3yMed: 6.58, roll3yBeat: 79, roll5yMed: 6.64, roll5yBeat: 81, ytm: 7.92, modDur: 3.60, aaaPct: 83.5, ter: 1.54, aum: 1950, sharpe: 1.52, maxDd: 1.38 }
+        ],
+        "Corporate Bond": [
+          { id: "cb1", name: "ICICI Pru Corporate Bond", ret1y: 8.22, ret3y: 6.98, ret5y: 6.92, roll3yMed: 6.89, roll3yBeat: 91, roll5yMed: 6.85, roll5yBeat: 93, ytm: 7.68, modDur: 2.65, aaaPct: 100, ter: 0.58, aum: 28400, sharpe: 1.88, maxDd: 0.78 },
+          { id: "cb2", name: "HDFC Corporate Bond Fund", ret1y: 8.35, ret3y: 6.85, ret5y: 6.96, roll3yMed: 6.78, roll3yBeat: 88, roll5yMed: 6.88, roll5yBeat: 90, ytm: 7.64, modDur: 3.45, aaaPct: 100, ter: 0.61, aum: 31200, sharpe: 1.81, maxDd: 0.96 },
+          { id: "cb3", name: "Aditya Birla SL Corp Bond", ret1y: 8.28, ret3y: 6.92, ret5y: 7.01, roll3yMed: 6.84, roll3yBeat: 89, roll5yMed: 6.94, roll5yBeat: 91, ytm: 7.66, modDur: 3.12, aaaPct: 100, ter: 0.52, aum: 23800, sharpe: 1.85, maxDd: 0.88 },
+          { id: "cb4", name: "Nippon India Corporate Bond", ret1y: 8.18, ret3y: 6.88, ret5y: 6.82, roll3yMed: 6.80, roll3yBeat: 87, roll5yMed: 6.75, roll5yBeat: 88, ytm: 7.62, modDur: 2.85, aaaPct: 100, ter: 0.69, aum: 4900, sharpe: 1.80, maxDd: 0.82 }
+        ],
+        "Banking & PSU": [
+          { id: "bp1", name: "ICICI Pru Banking & PSU Debt", ret1y: 8.05, ret3y: 6.84, ret5y: 6.78, roll3yMed: 6.75, roll3yBeat: 89, roll5yMed: 6.72, roll5yBeat: 90, ytm: 7.54, modDur: 2.45, aaaPct: 100, ter: 0.74, aum: 9400, sharpe: 1.84, maxDd: 0.74 },
+          { id: "bp2", name: "Bandhan Banking & PSU Debt", ret1y: 7.95, ret3y: 6.68, ret5y: 6.72, roll3yMed: 6.62, roll3yBeat: 86, roll5yMed: 6.68, roll5yBeat: 88, ytm: 7.48, modDur: 2.30, aaaPct: 100, ter: 0.64, aum: 14200, sharpe: 1.80, maxDd: 0.69 },
+          { id: "bp3", name: "HDFC Banking and PSU Debt", ret1y: 7.98, ret3y: 6.64, ret5y: 6.68, roll3yMed: 6.58, roll3yBeat: 84, roll5yMed: 6.62, roll5yBeat: 86, ytm: 7.52, modDur: 2.60, aaaPct: 98.5, ter: 0.79, aum: 6100, sharpe: 1.76, maxDd: 0.78 }
+        ],
+        "Gilt Funds": [
+          { id: "gl1", name: "SBI Magnum Gilt Fund", ret1y: 9.85, ret3y: 7.45, ret5y: 7.12, roll3yMed: 7.28, roll3yBeat: 88, roll5yMed: 7.05, roll5yBeat: 89, ytm: 7.14, modDur: 7.45, aaaPct: 100, ter: 0.94, aum: 9800, sharpe: 1.52, maxDd: 2.45 },
+          { id: "gl2", name: "ICICI Pru Gilt Fund", ret1y: 9.62, ret3y: 7.52, ret5y: 7.24, roll3yMed: 7.34, roll3yBeat: 90, roll5yMed: 7.16, roll5yBeat: 91, ytm: 7.16, modDur: 6.80, aaaPct: 100, ter: 1.08, aum: 6400, sharpe: 1.56, maxDd: 2.28 },
+          { id: "gl3", name: "Bandhan Government Securities", ret1y: 10.12, ret3y: 7.38, ret5y: 7.18, roll3yMed: 7.22, roll3yBeat: 86, roll5yMed: 7.12, roll5yBeat: 88, ytm: 7.12, modDur: 8.20, aaaPct: 100, ter: 1.12, aum: 2850, sharpe: 1.48, maxDd: 2.85 }
+        ]
+      },
+      Hybrid: {
+        "Balanced Advantage (BAF)": [
+          { id: "baf1", name: "HDFC Balanced Advantage Fund", ret3y: 20.4, ret5y: 19.8, ret10y: 15.6, alpha3y: 6.2, roll3yMed: 18.2, roll3yBeat: 92, roll5yMed: 16.9, roll5yBeat: 94, upsideCap: 104, downsideCap: 68, sharpe: 1.58, sortino: 2.34, beta: 0.62, maxDd: 9.4, ter: 1.42, aum: 94500, ptr: 32, equityNet: 66.5 },
+          { id: "baf2", name: "ICICI Pru Balanced Advantage", ret3y: 14.8, ret5y: 14.6, ret10y: 13.4, alpha3y: 2.4, roll3yMed: 13.9, roll3yBeat: 85, roll5yMed: 13.5, roll5yBeat: 88, upsideCap: 82, downsideCap: 54, sharpe: 1.46, sortino: 2.18, beta: 0.48, maxDd: 6.8, ter: 1.48, aum: 61200, ptr: 44, equityNet: 46.2 },
+          { id: "baf3", name: "Edelweiss Balanced Advantage", ret3y: 14.2, ret5y: 14.9, ret10y: 12.8, alpha3y: 2.1, roll3yMed: 13.8, roll3yBeat: 84, roll5yMed: 13.9, roll5yBeat: 87, upsideCap: 85, downsideCap: 61, sharpe: 1.38, sortino: 2.02, beta: 0.54, maxDd: 7.9, ter: 1.66, aum: 12400, ptr: 68, equityNet: 54.0 },
+          { id: "baf4", name: "Kotak Balanced Advantage Fund", ret3y: 13.6, ret5y: 13.4, ret10y: null, alpha3y: 1.5, roll3yMed: 12.9, roll3yBeat: 80, roll5yMed: 12.8, roll5yBeat: 82, upsideCap: 79, downsideCap: 58, sharpe: 1.32, sortino: 1.94, beta: 0.51, maxDd: 7.4, ter: 1.64, aum: 16800, ptr: 52, equityNet: 49.5 },
+          { id: "baf5", name: "SBI Balanced Advantage Fund", ret3y: 15.6, ret5y: null, ret10y: null, alpha3y: 3.1, roll3yMed: 14.6, roll3yBeat: 86, roll5yMed: null, roll5yBeat: null, upsideCap: 84, downsideCap: 55, sharpe: 1.49, sortino: 2.21, beta: 0.50, maxDd: 7.1, ter: 1.58, aum: 33400, ptr: 41, equityNet: 51.8 }
+        ],
+        "Aggressive Hybrid": [
+          { id: "ah1", name: "ICICI Pru Equity & Debt Fund", ret3y: 20.8, ret5y: 21.4, ret10y: 16.4, alpha3y: 6.8, roll3yMed: 19.2, roll3yBeat: 91, roll5yMed: 18.1, roll5yBeat: 93, upsideCap: 106, downsideCap: 71, sharpe: 1.54, sortino: 2.28, beta: 0.74, maxDd: 10.8, ter: 1.58, aum: 40800, ptr: 28, equityNet: 71.5 },
+          { id: "ah2", name: "JM Aggressive Hybrid Fund", ret3y: 21.6, ret5y: 20.8, ret10y: 14.8, alpha3y: 7.2, roll3yMed: 19.5, roll3yBeat: 86, roll5yMed: 17.6, roll5yBeat: 87, upsideCap: 111, downsideCap: 79, sharpe: 1.45, sortino: 2.12, beta: 0.79, maxDd: 12.4, ter: 1.95, aum: 780, ptr: 62, equityNet: 74.2 },
+          { id: "ah3", name: "SBI Equity Hybrid Fund", ret3y: 14.9, ret5y: 15.2, ret10y: 14.1, alpha3y: 1.8, roll3yMed: 14.4, roll3yBeat: 81, roll5yMed: 14.2, roll5yBeat: 84, upsideCap: 89, downsideCap: 74, sharpe: 1.24, sortino: 1.82, beta: 0.72, maxDd: 11.2, ter: 1.44, aum: 72400, ptr: 24, equityNet: 72.0 },
+          { id: "ah4", name: "Canara Robeco Equity Hybrid", ret3y: 15.4, ret5y: 15.8, ret10y: 14.5, alpha3y: 2.2, roll3yMed: 14.8, roll3yBeat: 84, roll5yMed: 14.7, roll5yBeat: 86, upsideCap: 91, downsideCap: 72, sharpe: 1.29, sortino: 1.89, beta: 0.71, maxDd: 10.6, ter: 1.72, aum: 10900, ptr: 33, equityNet: 71.8 }
+        ],
+        "Multi Asset Allocation": [
+          { id: "ma1", name: "ICICI Pru Multi-Asset Fund", ret3y: 20.2, ret5y: 21.1, ret10y: 16.2, alpha3y: 6.1, roll3yMed: 18.8, roll3yBeat: 92, roll5yMed: 18.2, roll5yBeat: 94, upsideCap: 103, downsideCap: 64, sharpe: 1.62, sortino: 2.41, beta: 0.64, maxDd: 9.2, ter: 1.52, aum: 49800, ptr: 31, equityNet: 58.4 },
+          { id: "ma2", name: "Quant Multi Asset Fund", ret3y: 19.4, ret5y: 22.8, ret10y: 16.8, alpha3y: 5.4, roll3yMed: 19.6, roll3yBeat: 88, roll5yMed: 19.5, roll5yBeat: 91, upsideCap: 105, downsideCap: 75, sharpe: 1.48, sortino: 2.15, beta: 0.72, maxDd: 11.8, ter: 1.78, aum: 3150, ptr: 118, equityNet: 62.0 },
+          { id: "ma3", name: "SBI Multi Asset Allocation", ret3y: 16.5, ret5y: 15.8, ret10y: 12.9, alpha3y: 3.2, roll3yMed: 15.2, roll3yBeat: 84, roll5yMed: 14.6, roll5yBeat: 86, upsideCap: 86, downsideCap: 59, sharpe: 1.44, sortino: 2.10, beta: 0.52, maxDd: 7.8, ter: 1.54, aum: 6800, ptr: 29, equityNet: 44.5 },
+          { id: "ma4", name: "Nippon India Multi Asset", ret3y: 18.1, ret5y: 16.9, ret10y: null, alpha3y: 4.5, roll3yMed: 16.4, roll3yBeat: 86, roll5yMed: 15.4, roll5yBeat: 88, upsideCap: 92, downsideCap: 63, sharpe: 1.51, sortino: 2.22, beta: 0.58, maxDd: 8.5, ter: 1.61, aum: 4600, ptr: 35, equityNet: 52.0 }
+        ],
+        "Equity Savings": [
+          { id: "es1", name: "HDFC Equity Savings Fund", ret3y: 11.4, ret5y: 11.2, ret10y: 9.8, alpha3y: 2.4, roll3yMed: 10.6, roll3yBeat: 88, roll5yMed: 10.2, roll5yBeat: 90, upsideCap: 62, downsideCap: 38, sharpe: 1.65, sortino: 2.45, beta: 0.34, maxDd: 4.2, ter: 1.74, aum: 5200, ptr: 185, equityNet: 34.5 },
+          { id: "es2", name: "ICICI Pru Equity Savings", ret3y: 10.2, ret5y: 9.8, ret10y: 8.9, alpha3y: 1.5, roll3yMed: 9.5, roll3yBeat: 84, roll5yMed: 9.1, roll5yBeat: 86, upsideCap: 56, downsideCap: 32, sharpe: 1.58, sortino: 2.32, beta: 0.28, maxDd: 3.4, ter: 1.18, aum: 11800, ptr: 210, equityNet: 26.0 },
+          { id: "es3", name: "Kotak Equity Savings Fund", ret3y: 11.8, ret5y: 11.4, ret10y: 9.9, alpha3y: 2.7, roll3yMed: 10.8, roll3yBeat: 89, roll5yMed: 10.4, roll5yBeat: 91, upsideCap: 64, downsideCap: 36, sharpe: 1.68, sortino: 2.48, beta: 0.32, maxDd: 3.9, ter: 1.79, aum: 7400, ptr: 195, equityNet: 32.8 }
+        ],
+        "Conservative Hybrid": [
+          { id: "ch1", name: "SBI Conservative Hybrid Fund", ret3y: 11.2, ret5y: 11.4, ret10y: 9.8, alpha3y: 2.6, roll3yMed: 10.4, roll3yBeat: 89, roll5yMed: 10.5, roll5yBeat: 91, upsideCap: 54, downsideCap: 31, sharpe: 1.62, sortino: 2.38, beta: 0.24, maxDd: 3.6, ter: 1.12, aum: 9850, ptr: 36, equityNet: 23.5 },
+          { id: "ch2", name: "ICICI Pru Regular Savings", ret3y: 10.8, ret5y: 10.6, ret10y: 9.6, alpha3y: 2.2, roll3yMed: 9.9, roll3yBeat: 86, roll5yMed: 9.8, roll5yBeat: 88, upsideCap: 51, downsideCap: 29, sharpe: 1.55, sortino: 2.26, beta: 0.22, maxDd: 3.3, ter: 1.68, aum: 3400, ptr: 42, equityNet: 22.0 },
+          { id: "ch3", name: "Kotak Debt Hybrid Fund", ret3y: 11.5, ret5y: 11.6, ret10y: 10.1, alpha3y: 2.8, roll3yMed: 10.7, roll3yBeat: 90, roll5yMed: 10.8, roll5yBeat: 92, upsideCap: 56, downsideCap: 32, sharpe: 1.66, sortino: 2.42, beta: 0.25, maxDd: 3.8, ter: 1.65, aum: 2800, ptr: 39, equityNet: 24.2 }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. CRITERIA & PRESETS CONFIGURATION PER ASSET CLASS
+    // =========================================================================
+    const assetCriteriaConfig = {
+      Equity: [
+        { id: "ret3y", label: "3Y Trailing Return (%)", desc: "Annualised regular plan return", group: "TRAILING RETURNS & ALPHA", defaultWeight: 8, higherIsBetter: true },
+        { id: "ret5y", label: "5Y Trailing Return (%)", desc: "Annualised regular plan return", group: "TRAILING RETURNS & ALPHA", defaultWeight: 10, higherIsBetter: true },
+        { id: "ret10y", label: "10Y Trailing Return (%)", desc: "Long-term track record", group: "TRAILING RETURNS & ALPHA", defaultWeight: 8, higherIsBetter: true },
+        { id: "alpha3y", label: "3Y Jensen's Alpha", desc: "Excess return over benchmark TRI", group: "TRAILING RETURNS & ALPHA", defaultWeight: 10, higherIsBetter: true },
+        
+        { id: "roll3yMed", label: "3Y Median Rolling Return (%)", desc: "Typical annualised return across all 3Y windows", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll3yBeat", label: "3Y Benchmark Beat Consistency (%)", desc: "% of 3Y rolling periods outperforming index", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 10, higherIsBetter: true },
+        { id: "roll5yMed", label: "5Y Median Rolling Return (%)", desc: "Typical annualised return across all 5Y windows", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll5yBeat", label: "5Y Benchmark Beat Consistency (%)", desc: "% of 5Y rolling periods outperforming index", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+
+        { id: "upsideCap", label: "Upside Capture Ratio (%)", desc: "% of benchmark gains captured in bull months (>100 = outperforms)", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 10, higherIsBetter: true },
+        { id: "downsideCap", label: "Downside Capture Ratio (%)", desc: "% of benchmark losses suffered in bear months (<100 = protects capital)", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 12, higherIsBetter: false },
+        { id: "sharpe", label: "Sharpe Ratio", desc: "Return per unit of total volatility", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 10, higherIsBetter: true },
+        { id: "sortino", label: "Sortino Ratio", desc: "Return per unit of downside risk", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 10, higherIsBetter: true },
+        { id: "beta", label: "Beta", desc: "Market sensitivity (Lower = steadier)", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 6, higherIsBetter: false },
+        { id: "maxDd", label: "Max Drawdown (%)", desc: "Deepest fall from peak (Lower = safer)", group: "MARKET CAPTURE & RISK ASYMMETRY", defaultWeight: 10, higherIsBetter: false },
+
+        { id: "ter", label: "Expense Ratio - Regular (%)", desc: "Annual TER drag (Lower is better)", group: "GOVERNANCE & LIQUIDITY", defaultWeight: 12, higherIsBetter: false },
+        { id: "tenure", label: "Manager Tenure (Years)", desc: "Continuity of lead fund manager", group: "GOVERNANCE & LIQUIDITY", defaultWeight: 8, higherIsBetter: true },
+        { id: "ptr", label: "Portfolio Turnover (%)", desc: "Churn rate (Lower = lower friction)", group: "GOVERNANCE & LIQUIDITY", defaultWeight: 5, higherIsBetter: false },
+        { id: "stressDays", label: "AMFI Days to Sell 50%", desc: "Mid/Small cap liquidity stress test (Lower = easier exit)", group: "GOVERNANCE & LIQUIDITY", defaultWeight: 8, higherIsBetter: false }
+      ],
+      Debt: [
+        { id: "ret1y", label: "1Y Trailing Return (%)", desc: "Recent interest rate cycle capture", group: "YIELDS & TRAILING RETURNS", defaultWeight: 10, higherIsBetter: true },
+        { id: "ret3y", label: "3Y Trailing Return (%)", desc: "Annualised regular plan return", group: "YIELDS & TRAILING RETURNS", defaultWeight: 10, higherIsBetter: true },
+        { id: "ret5y", label: "5Y Trailing Return (%)", desc: "Full rate-cycle annualised return", group: "YIELDS & TRAILING RETURNS", defaultWeight: 10, higherIsBetter: true },
+        { id: "ytm", label: "Yield to Maturity - YTM (%)", desc: "Gross portfolio yield before expenses", group: "YIELDS & TRAILING RETURNS", defaultWeight: 14, higherIsBetter: true },
+
+        { id: "roll3yMed", label: "3Y Median Rolling Return (%)", desc: "Consistent 3Y rolling return delivery", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll3yBeat", label: "3Y Benchmark Beat Consistency (%)", desc: "% of 3Y windows beating debt index", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 10, higherIsBetter: true },
+        { id: "roll5yMed", label: "5Y Median Rolling Return (%)", desc: "Consistent 5Y rolling return delivery", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll5yBeat", label: "5Y Benchmark Beat Consistency (%)", desc: "% of 5Y windows beating debt index", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 10, higherIsBetter: true },
+
+        { id: "aaaPct", label: "AAA / Sovereign Credit (%)", desc: "Safety of underlying paper (Higher = zero default risk)", group: "CREDIT QUALITY, DURATION & COST", defaultWeight: 15, higherIsBetter: true },
+        { id: "modDur", label: "Modified Duration (Years)", desc: "Interest rate sensitivity (Lower = less NAV volatility)", group: "CREDIT QUALITY, DURATION & COST", defaultWeight: 8, higherIsBetter: false },
+        { id: "sharpe", label: "Sharpe Ratio", desc: "Risk-adjusted return stability", group: "CREDIT QUALITY, DURATION & COST", defaultWeight: 8, higherIsBetter: true },
+        { id: "maxDd", label: "Max Drawdown (%)", desc: "Worst mark-to-market dip (Lower = better)", group: "CREDIT QUALITY, DURATION & COST", defaultWeight: 10, higherIsBetter: false },
+        { id: "ter", label: "Expense Ratio - Regular (%)", desc: "Crucial fee drag in debt funds (Lower = better)", group: "CREDIT QUALITY, DURATION & COST", defaultWeight: 15, higherIsBetter: false }
+      ],
+      Hybrid: [
+        { id: "ret3y", label: "3Y Trailing Return (%)", desc: "Annualised regular plan return", group: "TRAILING RETURNS & ALPHA", defaultWeight: 10, higherIsBetter: true },
+        { id: "ret5y", label: "5Y Trailing Return (%)", desc: "Annualised regular plan return", group: "TRAILING RETURNS & ALPHA", defaultWeight: 10, higherIsBetter: true },
+        { id: "ret10y", label: "10Y Trailing Return (%)", desc: "Multi-cycle hybrid track record", group: "TRAILING RETURNS & ALPHA", defaultWeight: 8, higherIsBetter: true },
+        { id: "alpha3y", label: "3Y Alpha vs Hybrid Index", desc: "Excess return over composite benchmark", group: "TRAILING RETURNS & ALPHA", defaultWeight: 10, higherIsBetter: true },
+
+        { id: "roll3yMed", label: "3Y Median Rolling Return (%)", desc: "Typical annualised return across all 3Y windows", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll3yBeat", label: "3Y Benchmark Beat Consistency (%)", desc: "% of 3Y windows beating hybrid benchmark", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 10, higherIsBetter: true },
+        { id: "roll5yMed", label: "5Y Median Rolling Return (%)", desc: "Typical annualised return across all 5Y windows", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+        { id: "roll5yBeat", label: "5Y Benchmark Beat Consistency (%)", desc: "% of 5Y windows beating hybrid benchmark", group: "ROLLING RETURNS & CONSISTENCY", defaultWeight: 12, higherIsBetter: true },
+
+        { id: "upsideCap", label: "Upside Capture Ratio (%)", desc: "Equity rally participation (Higher = stronger upside)", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 10, higherIsBetter: true },
+        { id: "downsideCap", label: "Downside Capture Ratio (%)", desc: "Bear market cushion (Lower = stronger capital protection)", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 14, higherIsBetter: false },
+        { id: "sharpe", label: "Sharpe Ratio", desc: "Return per unit of total volatility", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 12, higherIsBetter: true },
+        { id: "sortino", label: "Sortino Ratio", desc: "Downside risk-adjusted return", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 12, higherIsBetter: true },
+        { id: "beta", label: "Beta", desc: "Equity market sensitivity (Lower = smoother ride)", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 10, higherIsBetter: false },
+        { id: "maxDd", label: "Max Drawdown (%)", desc: "Deepest peak-to-trough fall (Lower = safer)", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 12, higherIsBetter: false },
+        { id: "ter", label: "Expense Ratio - Regular (%)", desc: "Annual TER drag (Lower is better)", group: "CAPTURE ASYMMETRY & DOWNSIDE PROTECTION", defaultWeight: 12, higherIsBetter: false }
+      ]
+    };
+
+    const assetPresets = {
+      Equity: {
+        "Asymmetric Capture (Bull + Bear)": { upsideCap: 15, downsideCap: 15, sortino: 12, sharpe: 12, roll5yBeat: 12, roll3yBeat: 10, alpha3y: 10, maxDd: 10, ter: 8, ret5y: 8, roll5yMed: 8, ret3y: 6, ret10y: 6, roll3yMed: 6, beta: 4, tenure: 6, ptr: 0, stressDays: 4 },
+        "Alpha Seeker": { ret3y: 12, ret5y: 12, alpha3y: 15, upsideCap: 14, roll3yMed: 12, roll5yMed: 12, sharpe: 10, ter: 8, ret10y: 6, roll3yBeat: 8, roll5yBeat: 8, downsideCap: 4, sortino: 6, beta: 0, maxDd: 4, tenure: 6, ptr: 0, stressDays: 4 },
+        "Rolling Consistency": { roll3yMed: 14, roll3yBeat: 15, roll5yMed: 14, roll5yBeat: 15, downsideCap: 10, upsideCap: 8, ret5y: 8, ret10y: 8, sharpe: 10, sortino: 10, ter: 10, tenure: 8, ret3y: 4, alpha3y: 6, beta: 6, maxDd: 8, ptr: 4, stressDays: 4 },
+        "Low Risk / Steady Ride": { downsideCap: 15, maxDd: 15, beta: 14, sortino: 14, sharpe: 12, roll5yBeat: 12, roll3yBeat: 10, ter: 10, tenure: 8, ptr: 6, stressDays: 8, upsideCap: 4, ret3y: 4, ret5y: 6, ret10y: 6, alpha3y: 4, roll3yMed: 6, roll5yMed: 6 },
+        "Easy Exit (Liquidity)": { stressDays: 15, maxDd: 12, downsideCap: 10, beta: 10, ter: 10, roll5yMed: 10, roll5yBeat: 10, sharpe: 10, sortino: 10, ret5y: 8, ret3y: 6, alpha3y: 6, upsideCap: 6, tenure: 6, ptr: 4, ret10y: 4, roll3yMed: 6, roll3yBeat: 6 },
+        "Balanced": { ret3y: 8, ret5y: 10, ret10y: 8, alpha3y: 10, roll3yMed: 12, roll3yBeat: 10, roll5yMed: 12, roll5yBeat: 12, upsideCap: 10, downsideCap: 12, sharpe: 10, sortino: 10, beta: 6, maxDd: 10, ter: 12, tenure: 8, ptr: 5, stressDays: 8 },
+        "Clear All": {}
+      },
+      Debt: {
+        "Max Safety (AAA / Sovereign)": { aaaPct: 15, maxDd: 15, modDur: 12, ter: 14, sharpe: 12, roll3yBeat: 10, roll5yBeat: 10, ytm: 8, ret3y: 6, ret5y: 6, ret1y: 4, roll3yMed: 6, roll5yMed: 6 },
+        "Highest Net Yield (YTM - TER)": { ytm: 15, ter: 15, ret1y: 12, ret3y: 10, roll3yMed: 10, roll5yMed: 10, aaaPct: 10, sharpe: 8, maxDd: 6, modDur: 4, ret5y: 8, roll3yBeat: 6, roll5yBeat: 6 },
+        "Rolling Consistency": { roll3yMed: 14, roll3yBeat: 15, roll5yMed: 14, roll5yBeat: 15, aaaPct: 12, ter: 12, sharpe: 10, maxDd: 8, ytm: 8, ret3y: 6, ret5y: 6, ret1y: 4, modDur: 4 },
+        "Balanced": { ret1y: 10, ret3y: 10, ret5y: 10, ytm: 14, roll3yMed: 12, roll3yBeat: 10, roll5yMed: 12, roll5yBeat: 10, aaaPct: 15, modDur: 8, sharpe: 8, maxDd: 10, ter: 15 },
+        "Clear All": {}
+      },
+      Hybrid: {
+        "Asymmetric Capture (Upside + Cushion)": { upsideCap: 15, downsideCap: 15, sortino: 14, sharpe: 14, maxDd: 12, roll5yBeat: 12, roll3yBeat: 10, ter: 10, ret5y: 8, roll5yMed: 8, beta: 8, alpha3y: 8, ret3y: 6, ret10y: 6, roll3yMed: 6 },
+        "Smooth Ride (Low Volatility)": { downsideCap: 15, maxDd: 15, beta: 15, sortino: 14, sharpe: 14, roll3yBeat: 12, roll5yBeat: 12, ter: 10, roll3yMed: 8, roll5yMed: 8, upsideCap: 4, ret3y: 4, ret5y: 6, ret10y: 6, alpha3y: 6 },
+        "Rolling Consistency": { roll3yMed: 14, roll3yBeat: 15, roll5yMed: 14, roll5yBeat: 15, downsideCap: 10, upsideCap: 8, sharpe: 12, sortino: 12, maxDd: 10, ter: 10, ret5y: 8, ret10y: 8, alpha3y: 8, beta: 6, ret3y: 6 },
+        "Growth & Alpha": { ret3y: 12, ret5y: 14, alpha3y: 14, upsideCap: 14, roll3yMed: 12, roll5yMed: 12, sharpe: 10, sortino: 10, ter: 10, ret10y: 8, roll3yBeat: 8, roll5yBeat: 8, downsideCap: 6, maxDd: 6, beta: 4 },
+        "Balanced": { ret3y: 10, ret5y: 10, ret10y: 8, alpha3y: 10, roll3yMed: 12, roll3yBeat: 10, roll5yMed: 12, roll5yBeat: 12, upsideCap: 10, downsideCap: 14, sharpe: 12, sortino: 12, beta: 10, maxDd: 12, ter: 12 },
+        "Clear All": {}
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let fundDatabase = JSON.parse(JSON.stringify(initialFundDatabase));
+    let currentAsset = "Equity";
+    let currentCategory = "Large Cap";
+    let weights = {};
+    let selectedAlgorithm = "percentile";
+    let penalizeMissing = true;
+    let sipComparisonBasket = [];
+
+    function resetWeightsToDefault(asset) {
+      weights = {};
+      assetCriteriaConfig[asset].forEach(c => {
+        weights[c.id] = c.defaultWeight;
+      });
+    }
+
+    // =========================================================================
+    // 4. UI RENDERERS
+    // =========================================================================
+    function renderSubCategories() {
+      const container = document.getElementById("subCategoryContainer");
+      container.innerHTML = `<span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Category:</span>`;
+      const categories = Object.keys(fundDatabase[currentAsset]);
+      if (!categories.includes(currentCategory)) {
+        currentCategory = categories[0];
+      }
+
+      categories.forEach(cat => {
+        const isActive = cat === currentCategory;
+        const btn = document.createElement("button");
+        btn.className = `px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+          isActive
+            ? "bg-teal-600 text-white shadow-sm"
+            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+        }`;
+        btn.innerText = cat;
+        btn.addEventListener("click", () => {
+          currentCategory = cat;
+          renderSubCategories();
+          recalculateAndRender();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPresets() {
+      const container = document.getElementById("presetsContainer");
+      container.innerHTML = `<span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Presets:</span>`;
+      const presetsObj = assetPresets[currentAsset];
+
+      Object.keys(presetsObj).forEach(presetName => {
+        const isClear = presetName === "Clear All";
+        const btn = document.createElement("button");
+        btn.className = isClear
+          ? "px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition"
+          : "px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 border border-slate-300 transition";
+        btn.innerText = presetName;
+        btn.addEventListener("click", () => {
+          const map = presetsObj[presetName];
+          assetCriteriaConfig[currentAsset].forEach(c => {
+            weights[c.id] = map[c.id] !== undefined ? map[c.id] : 0;
+          });
+          renderSliders();
+          recalculateAndRender();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSliders() {
+      const container = document.getElementById("slidersContainer");
+      container.innerHTML = "";
+      const criteriaList = assetCriteriaConfig[currentAsset];
+      let lastGroup = "";
+
+      criteriaList.forEach(c => {
+        if (c.group !== lastGroup) {
+          lastGroup = c.group;
+          const header = document.createElement("div");
+          header.className = "text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-2 border-t border-slate-100";
+          header.innerText = lastGroup;
+          container.appendChild(header);
+        }
+
+        const w = weights[c.id] !== undefined ? weights[c.id] : 0;
+        const div = document.createElement("div");
+        div.className = "space-y-1";
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-800">${c.label} <span class="text-[10px] text-slate-400 font-normal">(${c.higherIsBetter ? 'Higher = better' : 'Lower = better'})</span></span>
+            <span class="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200" id="val-${c.id}">${w}</span>
+          </div>
+          <input type="range" min="0" max="15" step="1" value="${w}" data-cid="${c.id}" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+          <p class="text-[11px] text-slate-400 leading-tight">${c.desc}</p>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('input[type=range]').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const cid = e.target.getAttribute('data-cid');
+          const val = parseInt(e.target.value);
+          weights[cid] = val;
+          document.getElementById(`val-${cid}`).innerText = val;
+          recalculateAndRender();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. SCORING ENGINE & TABLE RENDERING
+    // =========================================================================
+    function computeScores() {
+      const funds = fundDatabase[currentAsset][currentCategory] || [];
+      const criteriaList = assetCriteriaConfig[currentAsset];
+      const activeCriteria = criteriaList.filter(c => (weights[c.id] || 0) > 0);
+      const totalWeight = activeCriteria.reduce((sum, c) => sum + weights[c.id], 0);
+
+      document.getElementById("activeCriteriaCount").innerText = `${activeCriteria.length} criteria active (${totalWeight} total weight)`;
+      document.getElementById("rankingTitle").innerHTML = `<i data-lucide="award" class="w-4 h-4 text-amber-500"></i> ${currentCategory} Ranking (Regular Plans)`;
+
+      if (funds.length === 0 || totalWeight === 0) {
+        return funds.map(f => ({ ...f, score: 0, coverage: 100, topDrivers: [] }));
+      }
+
+      const stats = {};
+      activeCriteria.forEach(c => {
+        const vals = funds.map(f => f[c.id]).filter(v => v !== null && v !== undefined && !isNaN(v));
+        if (vals.length > 0) {
+          stats[c.id] = {
+            min: Math.min(...vals),
+            max: Math.max(...vals),
+            sorted: [...vals].sort((a, b) => a - b),
+            count: vals.length
+          };
+        } else {
+          stats[c.id] = { min: 0, max: 0, sorted: [], count: 0 };
+        }
+      });
+
+      return funds.map(f => {
+        let weightedSum = 0;
+        let availableWeight = 0;
+        const drivers = [];
+
+        activeCriteria.forEach(c => {
+          const val = f[c.id];
+          const st = stats[c.id];
+          const w = weights[c.id];
+
+          if (val !== null && val !== undefined && !isNaN(val) && st.count > 0) {
+            availableWeight += w;
+            let norm = 0.5;
+
+            if (selectedAlgorithm === "percentile") {
+              if (st.count === 1) {
+                norm = 1;
+              } else {
+                const lower = st.sorted.filter(x => x < val).length;
+                const equal = st.sorted.filter(x => x === val).length;
+                norm = (lower + 0.5 * equal) / st.count;
+              }
+            } else {
+              norm = st.max === st.min ? 1 : (val - st.min) / (st.max - st.min);
+            }
+
+            if (!c.higherIsBetter) norm = 1 - norm;
+            norm = Math.max(0, Math.min(1, norm));
+
+            weightedSum += norm * w;
+            drivers.push({ label: c.label, norm });
+          }
+        });
+
+        const coverage = totalWeight > 0 ? availableWeight / totalWeight : 1;
+        let score = availableWeight > 0 ? (weightedSum / availableWeight) * 100 : 0;
+        if (penalizeMissing) score = score * coverage;
+
+        drivers.sort((a, b) => b.norm - a.norm);
+        const topDrivers = drivers.slice(0, 2).map(d => d.label);
+
+        return {
+          ...f,
+          score: Math.round(score),
+          coverage: Math.round(coverage * 100),
+          topDrivers
+        };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    function recalculateAndRender() {
+      const scored = computeScores();
+
+      // Render Ranking Cards
+      const cardsContainer = document.getElementById("rankingCardsContainer");
+      cardsContainer.innerHTML = "";
+
+      scored.forEach((f, idx) => {
+        const isTop = idx < 5;
+        const card = document.createElement("div");
+        card.className = `p-3.5 rounded-lg border transition ${
+          isTop ? "bg-teal-50/40 border-teal-300 shadow-sm ring-1 ring-teal-100" : "bg-white border-slate-200"
+        }`;
+
+        const standout = f.topDrivers.length > 0
+          ? `Strongest on <span class="font-semibold text-slate-800">${f.topDrivers.join('</span> and <span class="font-semibold text-slate-800">')}</span>.`
+          : `Adjust sliders to score.`;
+
+        let bottomPills = "";
+        if (currentAsset === "Debt") {
+          bottomPills = `
+            <span>YTM: <strong class="text-slate-700">${f.ytm ?? '--'}%</strong></span>
+            <span>3Y Roll: <strong class="text-slate-700">${f.roll3yMed ?? '--'}%</strong></span>
+            <span>5Y Beat: <strong class="text-slate-700">${f.roll5yBeat ?? '--'}%</strong></span>
+            <span>TER: <strong class="text-slate-700">${f.ter ?? '--'}%</strong></span>
+          `;
+        } else {
+          const capSpread = (f.upsideCap != null && f.downsideCap != null) ? `+${f.upsideCap - f.downsideCap}%` : '--';
+          bottomPills = `
+            <span title="Upside / Downside Capture">Up/Dn: <strong class="text-slate-700">${f.upsideCap ?? '--'}/${f.downsideCap ?? '--'}</strong></span>
+            <span title="Capture Spread">Spread: <strong class="text-emerald-700">${capSpread}</strong></span>
+            <span>5Y Roll: <strong class="text-slate-700">${f.roll5yMed ?? '--'}%</strong></span>
+            <span>TER: <strong class="text-slate-700">${f.ter ?? '--'}%</strong></span>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 flex items-center justify-center rounded-full text-[11px] font-bold ${isTop ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700'}">${idx + 1}</span>
+                <h3 class="text-xs font-bold text-slate-900 leading-tight">${f.name}</h3>
+              </div>
+              <span class="text-[10px] text-slate-400 font-medium pl-6 block">AUM: ₹${f.aum ? f.aum.toLocaleString('en-IN') : '--'} Cr</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xl font-extrabold ${isTop ? 'text-teal-700' : 'text-slate-800'}">${f.score}</span>
+              <span class="text-[10px] block text-slate-400 -mt-1 font-medium">Score</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">${standout} Data covers ${f.coverage}% of your weighting.</p>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+            ${bottomPills}
+          </div>
+        `;
+        cardsContainer.appendChild(card);
+      });
+
+      // Render Data Table
+      renderDataTable(scored);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDataTable(scoredFunds) {
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+      const criteriaList = assetCriteriaConfig[currentAsset];
+
+      let headHtml = `<tr>
+        <th class="py-3 px-3 sticky left-0 bg-slate-100 z-10 border-r border-slate-200">Rank & Scheme Name</th>
+        <th class="py-3 px-2 text-right">AUM (₹ Cr)</th>`;
+      criteriaList.forEach(c => {
+        headHtml += `<th class="py-3 px-2 text-right">${c.label}</th>`;
+      });
+      headHtml += `</tr>`;
+      thead.innerHTML = headHtml;
+
+      tbody.innerHTML = "";
+      scoredFunds.forEach((f, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = `hover:bg-slate-50 transition ${idx < 5 ? 'bg-teal-50/10' : ''}`;
+
+        let rowHtml = `
+          <td class="py-2.5 px-3 sticky left-0 bg-white z-10 border-r border-slate-200 font-medium text-slate-900">
+            <span class="text-slate-400 text-[11px] mr-1.5">${idx + 1}.</span>
+            <span class="font-bold text-slate-800">${f.name}</span>
+          </td>
+          <td class="py-2.5 px-2 text-right font-mono" contenteditable="true" data-id="${f.id}" data-col="aum">${f.aum ?? ''}</td>
+        `;
+
+        criteriaList.forEach(c => {
+          const val = f[c.id] !== null && f[c.id] !== undefined ? f[c.id] : "";
+          const isHighlight = c.id.startsWith("roll") || c.id === "upsideCap" || c.id === "downsideCap";
+          rowHtml += `<td class="py-2.5 px-2 text-right font-mono ${isHighlight ? 'font-semibold text-teal-800 bg-teal-50/30' : ''}" contenteditable="true" data-id="${f.id}" data-col="${c.id}">${val}</td>`;
+        });
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[contenteditable="true"]').forEach(cell => {
+        cell.addEventListener('blur', (e) => {
+          const id = e.target.getAttribute('data-id');
+          const col = e.target.getAttribute('data-col');
+          const text = e.target.innerText.trim();
+          const fund = fundDatabase[currentAsset][currentCategory].find(x => x.id === id);
+          if (fund) {
+            if (text === "") {
+              fund[col] = null;
+            } else {
+              const num = parseFloat(text);
+              if (!isNaN(num)) fund[col] = num;
+            }
+            recalculateAndRender();
+            populateSipDropdown();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE SIP PERFORMANCE SIMULATOR
+    // =========================================================================
+    function getAllFundsFlat() {
+      const list = [];
+      Object.keys(fundDatabase).forEach(asset => {
+        Object.keys(fundDatabase[asset]).forEach(cat => {
+          fundDatabase[asset][cat].forEach(f => {
+            list.push({ ...f, assetClass: asset, category: cat });
+          });
+        });
+      });
+      return list;
+    }
+
+    function populateSipDropdown() {
+      const select = document.getElementById("sipFundSelect");
+      const currentVal = select.value;
+      select.innerHTML = "";
+
+      Object.keys(fundDatabase).forEach(asset => {
+        const optGroup = document.createElement("optgroup");
+        optGroup.label = `=== ${asset.toUpperCase()} FUNDS ===`;
+
+        Object.keys(fundDatabase[asset]).forEach(cat => {
+          fundDatabase[asset][cat].forEach(f => {
+            const opt = document.createElement("option");
+            opt.value = f.id;
+            const defaultRate = f.roll5yMed || f.ret5y || f.ret3y || 12;
+            opt.innerText = `${f.name} (${cat}) — 5Y Roll: ${defaultRate}%`;
+            optGroup.appendChild(opt);
+          });
+        });
+        select.appendChild(optGroup);
+      });
+
+      if (currentVal && [...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = "fc2";
+      }
+      onSipFundChange(false);
+    }
+
+    function onSipFundChange(autoUpdateRate = true) {
+      const selectedId = document.getElementById("sipFundSelect").value;
+      const allFunds = getAllFundsFlat();
+      const fund = allFunds.find(f => f.id === selectedId);
+      if (!fund) return;
+
+      const histRate = fund.roll5yMed || fund.ret5y || fund.ret3y || 12;
+      document.getElementById("sipFundMeta").innerHTML = `
+        <span>Category: <strong class="text-slate-700">${fund.category}</strong> | Regular TER: <strong class="text-slate-700">${fund.ter}%</strong></span>
+        <button id="useFundHistBtn" type="button" class="text-teal-700 font-semibold hover:underline">Apply Fund's ${histRate}% Rate</button>
+      `;
+      document.getElementById("sipSelectedFundBadge").innerText = `${fund.name} (${fund.category})`;
+
+      document.getElementById("useFundHistBtn").addEventListener("click", () => {
+        document.getElementById("sipReturnRate").value = histRate;
+        calculateSipTrajectory();
+      });
+
+      if (autoUpdateRate) {
+        document.getElementById("sipReturnRate").value = histRate;
+      }
+      calculateSipTrajectory();
+    }
+
+    function formatINR(num) {
+      if (num >= 10000000) {
+        return "₹" + (num / 10000000).toFixed(2) + " Cr";
+      } else if (num >= 100000) {
+        return "₹" + (num / 100000).toFixed(2) + " L";
+      }
+      return "₹" + Math.round(num).toLocaleString("en-IN");
+    }
+
+    function computeSipProjection(monthlySip, annualStepUpPct, annualRatePct, years, initialLumpsum = 0) {
+      const monthlyRate = Math.pow(1 + annualRatePct / 100, 1 / 12) - 1;
+      let corpus = initialLumpsum;
+      let totalInvested = initialLumpsum;
+      let currentMonthlySip = monthlySip;
+      const schedule = [];
+
+      for (let yr = 1; yr <= years; yr++) {
+        for (let m = 1; m <= 12; m++) {
+          corpus = (corpus + currentMonthlySip) * (1 + monthlyRate);
+          totalInvested += currentMonthlySip;
+        }
+        schedule.push({
+          year: yr,
+          monthlySip: currentMonthlySip,
+          totalInvested: totalInvested,
+          gains: corpus - totalInvested,
+          corpus: corpus
+        });
+        currentMonthlySip = currentMonthlySip * (1 + annualStepUpPct / 100);
+      }
+
+      return { totalInvested, finalCorpus: corpus, wealthGain: corpus - totalInvested, schedule };
+    }
+
+    function calculateSipTrajectory() {
+      const monthlySip = parseFloat(document.getElementById("sipAmount").value) || 0;
+      const stepUp = parseFloat(document.getElementById("sipStepUp").value) || 0;
+      const rate = parseFloat(document.getElementById("sipReturnRate").value) || 0;
+      const years = parseInt(document.getElementById("sipYears").value) || 1;
+      const lumpsum = parseFloat(document.getElementById("sipLumpsum").value) || 0;
+
+      const res = computeSipProjection(monthlySip, stepUp, rate, years, lumpsum);
+
+      document.getElementById("sipTotalInvested").innerText = formatINR(res.totalInvested);
+      document.getElementById("sipInvestedNote").innerText = `Across ${years * 12} monthly installments${stepUp > 0 ? ` (+${stepUp}% step-up/yr)` : ''}`;
+      document.getElementById("sipWealthGain").innerText = formatINR(res.wealthGain);
+      const mult = res.totalInvested > 0 ? (res.finalCorpus / res.totalInvested).toFixed(2) : "0.00";
+      document.getElementById("sipMultiplierNote").innerText = `${mult}x total wealth multiplier`;
+      document.getElementById("sipFinalCorpus").innerText = formatINR(res.finalCorpus);
+      document.getElementById("sipCorpusRateNote").innerText = `@ ${rate}% p.a. expected CAGR`;
+
+      const tbody = document.getElementById("sipScheduleBody");
+      tbody.innerHTML = "";
+      res.schedule.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-1.5 px-3 font-semibold text-slate-700">Year ${row.year}</td>
+          <td class="py-1.5 px-3 text-right text-slate-600">₹${Math.round(row.monthlySip).toLocaleString('en-IN')}</td>
+          <td class="py-1.5 px-3 text-right text-slate-700">${formatINR(row.totalInvested)}</td>
+          <td class="py-1.5 px-3 text-right text-emerald-700 font-medium">${formatINR(row.gains)}</td>
+          <td class="py-1.5 px-3 text-right font-bold text-teal-800">${formatINR(row.corpus)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderSipComparisonBasket();
+    }
+
+    function renderSipComparisonBasket() {
+      const container = document.getElementById("sipComparisonContainer");
+      const tbody = document.getElementById("sipComparisonBody");
+      if (sipComparisonBasket.length === 0) {
+        container.classList.add("hidden");
+        return;
+      }
+      container.classList.remove("hidden");
+      tbody.innerHTML = "";
+
+      const monthlySip = parseFloat(document.getElementById("sipAmount").value) || 0;
+      const stepUp = parseFloat(document.getElementById("sipStepUp").value) || 0;
+      const years = parseInt(document.getElementById("sipYears").value) || 1;
+      const lumpsum = parseFloat(document.getElementById("sipLumpsum").value) || 0;
+
+      sipComparisonBasket.forEach((item, index) => {
+        const proj = computeSipProjection(monthlySip, stepUp, item.rate, years, lumpsum);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-1.5 px-2 font-bold text-slate-800">${item.name}</td>
+          <td class="py-1.5 px-2 text-slate-600">${item.category}</td>
+          <td class="py-1.5 px-2 text-right font-mono font-semibold text-indigo-700">${item.rate}%</td>
+          <td class="py-1.5 px-2 text-right font-mono font-bold text-teal-800">${formatINR(proj.finalCorpus)}</td>
+          <td class="py-1.5 px-2 text-center">
+            <button class="text-rose-500 hover:text-rose-700 font-bold" onclick="removeSipCompare(${index})">&times;</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.removeSipCompare = function(idx) {
+      sipComparisonBasket.splice(idx, 1);
+      renderSipComparisonBasket();
+    };
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll('.asset-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.asset-tab').forEach(t => {
+          t.classList.remove('bg-teal-700', 'text-white', 'shadow-sm');
+          t.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        tab.classList.remove('bg-slate-100', 'text-slate-700');
+        tab.classList.add('bg-teal-700', 'text-white', 'shadow-sm');
+
+        currentAsset = tab.getAttribute('data-asset');
+        resetWeightsToDefault(currentAsset);
+        renderSubCategories();
+        renderPresets();
+        renderSliders();
+        recalculateAndRender();
+      });
+    });
+
+    document.getElementById("scalingAlgorithm").addEventListener('change', (e) => {
+      selectedAlgorithm = e.target.value;
+      recalculateAndRender();
+    });
+
+    document.getElementById("penaltyMissing").addEventListener('change', (e) => {
+      penalizeMissing = e.target.checked;
+      recalculateAndRender();
+    });
+
+    document.getElementById("resetDataBtn").addEventListener('click', () => {
+      fundDatabase = JSON.parse(JSON.stringify(initialFundDatabase));
+      recalculateAndRender();
+      populateSipDropdown();
+    });
+
+    document.getElementById("sipFundSelect").addEventListener('change', () => onSipFundChange(true));
+    ["sipAmount", "sipStepUp", "sipReturnRate", "sipYears", "sipLumpsum"].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateSipTrajectory);
+    });
+
+    document.getElementById("addSipComparisonBtn").addEventListener('click', () => {
+      const selectedId = document.getElementById("sipFundSelect").value;
+      const rate = parseFloat(document.getElementById("sipReturnRate").value) || 0;
+      const fund = getAllFundsFlat().find(f => f.id === selectedId);
+      if (fund) {
+        sipComparisonBasket.push({ name: fund.name, category: fund.category, rate });
+        renderSipComparisonBasket();
+      }
+    });
+
+    document.getElementById("clearSipComparisonBtn").addEventListener('click', () => {
+      sipComparisonBasket = [];
+      renderSipComparisonBasket();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener('click', () => {
+      const scored = computeScores();
+      const criteriaList = assetCriteriaConfig[currentAsset];
+      let headers = ["Rank", "Asset Class", "Category", "Scheme Name", "Score", "AUM (Cr)", ...criteriaList.map(c => c.label)];
+      let csv = headers.map(h => `"${h}"`).join(",") + "\n";
+
+      scored.forEach((f, i) => {
+        let row = [i + 1, currentAsset, currentCategory, f.name, f.score, f.aum ?? "", ...criteriaList.map(c => f[c.id] ?? "")];
+        csv += row.map(v => `"${v}"`).join(",") + "\n";
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MF_Screener_${currentAsset}_${currentCategory.replace(/[^a-zA-Z0-9]/g, '_')}_Regular_v2.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    document.getElementById("downloadHtmlBtn").addEventListener('click', () => {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Indian_MF_MultiAsset_Screener_v2_CaptureRatios.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      resetWeightsToDefault("Equity");
+      renderSubCategories();
+      renderPresets();
+      renderSliders();
+      recalculateAndRender();
+      populateSipDropdown();
+    });
+  </script>
+</body>
+</html>
