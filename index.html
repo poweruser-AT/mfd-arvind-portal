@@ -245,11 +245,11 @@
   <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Distributor Identity -->
+        <!-- Distributor Identity (AT Logo doubles as direct Admin Handle) -->
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-navy-950 font-extrabold text-lg flex items-center justify-center shadow-md shrink-0">
+          <button type="button" onclick="openAdminAccess()" title="THUMAR ARVIND MANJIBHAI" class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-extrabold text-lg flex items-center justify-center shadow-md shrink-0 cursor-pointer select-none transition active:scale-95">
             AT
-          </div>
+          </button>
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white" data-i18n="header_name">
@@ -270,7 +270,7 @@
           </div>
         </div>
 
-        <!-- Action Buttons: Day/Night + Language Switcher + Admin + Certificates -->
+        <!-- Action Buttons: Day/Night + Language Switcher + Certificates + Invest -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <!-- Day / Night Mode Toggle -->
           <button onclick="toggleThemeMode()" id="btn-theme-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-amber-200 border border-white/15 transition" title="Switch Day / Night Mode">
@@ -283,12 +283,6 @@
             <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-md text-xs font-bold bg-royal-600 text-white transition">EN</button>
             <button onclick="setLanguage('gu')" id="lang-btn-gu" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition">ગુજરાતી</button>
           </div>
-
-          <!-- Admin-Only Handle Button -->
-          <button onclick="openAdminAccess()" id="btn-manage-tabs" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 border border-white/15 transition" title="Admin Only: Manage Tabs & View Saved Leads">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <span data-i18n="btn_admin">Admin</span>
-          </button>
 
           <!-- Verify Certificates -->
           <button onclick="toggleCredentialsModal(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15 transition">
@@ -305,7 +299,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- ADMIN PANEL (PIN PROTECTED: ARN 364539)                             -->
+    <!-- ADMIN PANEL (PIN PROTECTED VIA AT LOGO)                             -->
     <!-- =================================================================== -->
     <div id="manage-tabs-panel" class="hidden bg-navy-950/95 border-t border-white/15 px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="max-w-7xl mx-auto space-y-3">
@@ -316,7 +310,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="setAllTabsVisibility(true)" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white" data-i18n="btn_show_all">Show All</button>
-            <button onclick="toggleSavedLeadsBox()" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-bold text-amber-300" data-i18n="btn_view_leads">Saved Leads (<span id="saved-leads-count">0</span>)</button>
+            <button onclick="toggleSavedLeadsBox()" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-bold text-amber-300"><span data-i18n="btn_view_leads">Saved Leads</span> (<span id="saved-leads-count">0</span>)</button>
             <button onclick="closeAdminPanel()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white" data-i18n="btn_done">Lock &amp; Done</button>
           </div>
         </div>
@@ -338,7 +332,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- NAVIGATION TABS (REORDERED AS REQUESTED)                            -->
+    <!-- NAVIGATION TABS                                                     -->
     <!-- =================================================================== -->
     <nav class="bg-navy-800/90 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
@@ -378,11 +372,11 @@
   <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 animate-fade">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-royal-600" data-i18n="admin_modal_kicker">Distributor Admin Access</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-royal-600" data-i18n="admin_modal_kicker">Admin Access</span>
         <button onclick="closeAdminPinModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
       </div>
-      <p class="text-xs text-slate-600 mb-3" data-i18n="admin_modal_desc">Enter your 6-digit ARN number to unlock tab visibility controls &amp; saved leads.</p>
-      <input type="password" id="admin-pin-input" maxlength="10" placeholder="Enter ARN PIN" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-navy-900 mb-3" />
+      <p class="text-xs text-slate-600 mb-3" data-i18n="admin_modal_desc">Enter your security PIN to continue.</p>
+      <input type="password" id="admin-pin-input" maxlength="10" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-navy-900 mb-3" />
       <div class="flex justify-end gap-2">
         <button onclick="closeAdminPinModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700" data-i18n="btn_cancel">Cancel</button>
         <button onclick="verifyAdminPin()" class="px-4 py-2 rounded-xl bg-royal-600 hover:bg-royal-700 text-xs font-bold text-white" data-i18n="btn_unlock">Unlock</button>
@@ -477,7 +471,6 @@
     <section id="tab-invest" class="tab-panel hidden space-y-6">
       <!-- Premium Hero Banner with Interactive Wealth & Market Canvas -->
       <div id="invest-hero-wrapper" class="tab-hero-banner is-dark-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-royal-700 text-white p-6 sm:p-8 rounded-3xl shadow-xl border border-white/10">
-        <!-- Lightweight Interactive Financial Canvas (Auto-pauses when tab is hidden) -->
         <canvas id="investMarketCanvas" class="tab-market-canvas absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
         <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
         <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
@@ -503,7 +496,7 @@
             </div>
           </div>
 
-          <!-- Clean Direct Contact Card (Phone & Email Only) -->
+          <!-- Clean Direct Contact Card -->
           <div class="bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 space-y-3 shrink-0 min-w-[270px] shadow-lg">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
@@ -560,7 +553,6 @@
       <div class="mtg-card-box bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/60 p-5 sm:p-6 rounded-3xl border border-emerald-200 shadow-sm space-y-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4">
           <div class="flex items-start gap-3.5">
-            <!-- Custom SVG Illustration: Portfolio Review & Consultation -->
             <div class="w-12 h-12 rounded-2xl bg-emerald-600/10 border border-emerald-600/20 flex items-center justify-center shrink-0">
               <svg class="w-7 h-7 text-emerald-700" viewBox="0 0 64 64" fill="none">
                 <rect x="8" y="12" width="48" height="40" rx="8" stroke="currentColor" stroke-width="3.5"/>
@@ -575,7 +567,6 @@
             </div>
           </div>
 
-          <!-- Transparency Note on How Details Are Delivered -->
           <div class="mtg-info-pill bg-white/90 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 max-w-sm">
             <p class="font-bold text-navy-900 mb-0.5" data-i18n="mtg_how_title">How Your Details Reach Me:</p>
             <p data-i18n="mtg_how_desc">Submitting forwards your booking directly to my WhatsApp (+91 7984799594) or Email (Arvind.Thumar@gmail.com) and logs it in the Admin panel.</p>
@@ -585,7 +576,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_fullname">Full Name *</label>
-            <input type="text" id="mtg-name" data-i18n-ph="ph_fullname" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <input type="text" id="mtg-name" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_mobile">Mobile Number *</label>
@@ -614,7 +605,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="mtg_lbl_slot">Preferred Date &amp; Time</label>
-            <input type="text" id="mtg-slot" data-i18n-ph="ph_slot" placeholder="e.g., Tomorrow 5:30 PM or Saturday Morning" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <input type="text" id="mtg-slot" placeholder="e.g., Tomorrow 5:30 PM or Saturday Morning" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
           </div>
         </div>
 
@@ -635,7 +626,6 @@
 
       <!-- TRANSACTION BUILDER + OFFICIAL RECEIPT SLIP -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Interactive Order Configurator -->
         <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
@@ -645,7 +635,6 @@
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-royal-600 border border-blue-100">ARN-364539</span>
           </div>
 
-          <!-- Transaction Mode Selector Cards -->
           <div class="grid grid-cols-3 gap-2.5">
             <button onclick="setInvestMode('SIP')" id="inv-mode-SIP" class="inv-mode-btn p-3 rounded-2xl border-2 border-royal-600 bg-blue-50/70 text-left transition">
               <div class="flex items-center justify-between">
@@ -672,11 +661,10 @@
             </button>
           </div>
 
-          <!-- Investor Details & Amount -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_fullname">Full Name *</label>
-              <input type="text" id="inv-name" oninput="updateInvestSlip()" data-i18n-ph="ph_fullname" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 focus:outline-none" />
+              <input type="text" id="inv-name" oninput="updateInvestSlip()" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_mobile">Mobile Number *</label>
@@ -695,7 +683,6 @@
             </div>
           </div>
 
-          <!-- Amount + Quick Presets -->
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-bold text-slate-700" data-i18n="inv_lbl_amount">Investment Amount (₹) *</label>
@@ -710,7 +697,6 @@
             <input type="number" id="inv-amount" value="10000" min="500" step="500" oninput="updateInvestSlip()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-extrabold text-base text-navy-900 focus:ring-2 focus:ring-royal-600 focus:outline-none" />
           </div>
 
-          <!-- Category & Scheme -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="inv_lbl_cat">Target Fund Category</label>
@@ -725,18 +711,16 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="inv_lbl_scheme">Preferred Scheme (Optional)</label>
-              <input type="text" id="inv-scheme" oninput="updateInvestSlip()" data-i18n-ph="ph_scheme" placeholder="e.g., HDFC Flexi Cap / Parag Parikh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 focus:outline-none" />
+              <input type="text" id="inv-scheme" oninput="updateInvestSlip()" placeholder="e.g., HDFC Flexi Cap / Parag Parikh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-royal-600 focus:outline-none" />
             </div>
           </div>
 
-          <!-- STP Source Field (Shown Only When STP Is Active) -->
           <div id="inv-stp-extra" class="hidden p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
             <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="inv_lbl_stp_src">Source Liquid / Arbitrage Fund (For STP)</label>
             <input type="text" id="inv-stp-source" value="Liquid Fund -> Monthly Transfer to Equity" oninput="updateInvestSlip()" class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm font-medium focus:outline-none" />
           </div>
         </div>
 
-        <!-- Right: Live Transaction Confirmation Receipt Card -->
         <div class="lg:col-span-5">
           <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden sticky top-28">
             <div class="bg-gradient-to-r from-navy-900 to-royal-700 text-white p-5">
@@ -749,7 +733,6 @@
             </div>
 
             <div class="p-5 space-y-4">
-              <!-- Highlighted Amount Box -->
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
                   <span class="text-[11px] font-bold uppercase text-slate-500" data-i18n="slip_mode_lbl">Transaction Mode</span>
@@ -761,7 +744,6 @@
                 </div>
               </div>
 
-              <!-- Key-Value Receipt Details -->
               <div class="space-y-2.5 text-xs border-t border-dashed border-slate-300 pt-3">
                 <div class="flex justify-between gap-2">
                   <span class="text-slate-500" data-i18n="slip_inv_lbl">Investor Name:</span>
@@ -789,7 +771,6 @@
                 </div>
               </div>
 
-              <!-- Action Buttons -->
               <div class="space-y-2 pt-2">
                 <button onclick="submitInvestmentRequest('whatsapp')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
                   <span>💬</span>
@@ -819,7 +800,6 @@
       <div class="tab-hero-banner relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <canvas class="tab-market-canvas absolute inset-0 w-full h-full pointer-events-none"></canvas>
         <div class="relative z-10 flex items-center gap-3.5">
-          <!-- Custom SVG Illustration: Growing Wealth Tree / Coins -->
           <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
             <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
               <circle cx="22" cy="44" r="10" fill="#F59E0B" fill-opacity="0.25" stroke="#D97706" stroke-width="2.5"/>
@@ -837,7 +817,6 @@
         <button onclick="resetPocDefaults()" class="relative z-10 self-start md:self-center px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition" data-i18n="btn_reset">Reset Defaults</button>
       </div>
 
-      <!-- Interactive Controls + Rule of 72 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
@@ -856,7 +835,7 @@
             </div>
             <input type="range" id="poc-years" min="1" max="35" value="20" oninput="updatePoc()" class="w-full" />
             <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-              <span data-i18n="yr_1">1 Yr</span><span data-i18n="yr_10">10 Yrs</span><span data-i18n="yr_20">20 Yrs</span><span data-i18n="yr_35">35 Yrs</span>
+              <span>1 Yr</span><span>10 Yrs</span><span>20 Yrs</span><span>35 Yrs</span>
             </div>
           </div>
 
@@ -868,7 +847,6 @@
             </div>
           </div>
 
-          <!-- Rule of 72 Highlight -->
           <div class="p-4 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 text-white space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-amber-400" data-i18n="rule72_title">Rule of 72 — Doubling Time</span>
@@ -876,22 +854,21 @@
             </div>
             <div class="grid grid-cols-3 gap-2 pt-1 text-center">
               <div class="bg-white/10 rounded-lg p-2">
-                <div class="text-[11px] text-slate-300" data-i18n="asset_fd_short">FD (6.5%)</div>
-                <div class="text-sm font-extrabold text-white" data-i18n="yrs_11_1">11.1 Yrs</div>
+                <div class="text-[11px] text-slate-300">FD (6.5%)</div>
+                <div class="text-sm font-extrabold text-white">11.1 Yrs</div>
               </div>
               <div class="bg-white/10 rounded-lg p-2">
-                <div class="text-[11px] text-slate-300" data-i18n="asset_bal_short">Bal. (12%)</div>
-                <div class="text-sm font-extrabold text-emerald-300" data-i18n="yrs_6_0">6.0 Yrs</div>
+                <div class="text-[11px] text-slate-300">Bal. (12%)</div>
+                <div class="text-sm font-extrabold text-emerald-300">6.0 Yrs</div>
               </div>
               <div class="bg-white/10 rounded-lg p-2">
-                <div class="text-[11px] text-slate-300" data-i18n="asset_eq_short">Eq. (15%)</div>
-                <div class="text-sm font-extrabold text-amber-400" data-i18n="yrs_4_8">4.8 Yrs</div>
+                <div class="text-[11px] text-slate-300">Eq. (15%)</div>
+                <div class="text-sm font-extrabold text-amber-400">4.8 Yrs</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- KPI Summary + Line Chart -->
         <div class="lg:col-span-8 space-y-4">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -920,7 +897,6 @@
         </div>
       </div>
 
-      <!-- Milestone Comparison Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
           <h3 class="font-bold text-navy-900 text-sm sm:text-base" data-i18n="poc_matrix_title">Milestone Maturity Matrix</h3>
@@ -930,14 +906,14 @@
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-3 px-4 font-bold" data-i18n="th_year">Year</th>
-                <th class="py-3 px-4 font-bold"><span data-i18n="th_savings">Savings</span><br/><span class="text-[11px] font-normal text-slate-400">3.25%</span></th>
-                <th class="py-3 px-4 font-bold"><span data-i18n="th_fd">Bank FD</span><br/><span class="text-[11px] font-normal text-slate-400">6.50%</span></th>
-                <th class="py-3 px-4 font-bold"><span data-i18n="th_debt">Debt MF</span><br/><span class="text-[11px] font-normal text-slate-400">9.00%</span></th>
-                <th class="py-3 px-4 font-bold"><span data-i18n="th_bal">Balanced</span><br/><span class="text-[11px] font-normal text-slate-400">12.00%</span></th>
-                <th class="poc-col-eq py-3 px-4 font-bold text-royal-600 bg-blue-50/60"><span data-i18n="th_eq15">Equity MF</span><br/><span class="text-[11px] font-normal">15.00%</span></th>
-                <th class="poc-col-gr py-3 px-4 font-bold text-emerald-700 bg-emerald-50/60"><span data-i18n="th_eq18">Growth Eq.</span><br/><span class="text-[11px] font-normal">18.00%</span></th>
-                <th class="poc-col-al py-3 px-4 font-bold text-amber-700 bg-amber-50/60"><span data-i18n="th_eq20">Alpha Eq.</span><br/><span class="text-[11px] font-normal">20.00%</span></th>
+                <th class="py-3 px-4 font-bold">Year</th>
+                <th class="py-3 px-4 font-bold">Savings<br/><span class="text-[11px] font-normal text-slate-400">3.25%</span></th>
+                <th class="py-3 px-4 font-bold">Bank FD<br/><span class="text-[11px] font-normal text-slate-400">6.50%</span></th>
+                <th class="py-3 px-4 font-bold">Debt MF<br/><span class="text-[11px] font-normal text-slate-400">9.00%</span></th>
+                <th class="py-3 px-4 font-bold">Balanced<br/><span class="text-[11px] font-normal text-slate-400">12.00%</span></th>
+                <th class="poc-col-eq py-3 px-4 font-bold text-royal-600 bg-blue-50/60">Equity MF<br/><span class="text-[11px] font-normal">15.00%</span></th>
+                <th class="poc-col-gr py-3 px-4 font-bold text-emerald-700 bg-emerald-50/60">Growth Eq.<br/><span class="text-[11px] font-normal">18.00%</span></th>
+                <th class="poc-col-al py-3 px-4 font-bold text-amber-700 bg-amber-50/60">Alpha Eq.<br/><span class="text-[11px] font-normal">20.00%</span></th>
               </tr>
             </thead>
             <tbody id="poc-table-body" class="divide-y divide-slate-100"></tbody>
@@ -952,7 +928,6 @@
     <section id="tab-inflation" class="tab-panel hidden space-y-6">
       <div class="tab-hero-banner relative overflow-hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
         <canvas class="tab-market-canvas absolute inset-0 w-full h-full pointer-events-none"></canvas>
-        <!-- Custom SVG Illustration: Inflation Purchasing Power Erosion -->
         <div class="relative z-10 w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
           <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
             <rect x="10" y="16" width="44" height="32" rx="6" fill="#E11D48" fill-opacity="0.12" stroke="#E11D48" stroke-width="2.5"/>
@@ -967,7 +942,6 @@
         </div>
       </div>
 
-      <!-- FD Post-Tax vs Inflation Calculator -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <h3 class="font-bold text-navy-900 text-sm border-b border-slate-100 pb-2" data-i18n="inf_sim_title">Fixed Deposit Real Return Simulator</h3>
@@ -1037,9 +1011,7 @@
         </div>
       </div>
 
-      <!-- Future Cost Projector + USD-INR Depreciation -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Multi-Category Future Expense & Education Projector -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -1049,7 +1021,6 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600" id="inf-exp-badge">6% Inflation</span>
           </div>
 
-          <!-- Category Quick Chips -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" onclick="setExpenseCategory('household', 100000, 6)" id="exp-cat-household" class="exp-cat-btn p-2 rounded-xl border-2 border-royal-600 bg-blue-50/70 text-left transition">
               <div class="text-xs font-extrabold text-royal-600" data-i18n="exp_cat_house">🏠 Household</div>
@@ -1096,7 +1067,6 @@
           </div>
         </div>
 
-        <!-- USD to INR Historical Trend -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -1217,11 +1187,11 @@
             <table class="w-full text-left text-xs sm:text-sm">
               <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
-                  <th class="py-3 px-4 font-bold" data-i18n="th_start_age">Start Age</th>
-                  <th class="py-3 px-4 font-bold" data-i18n="th_yrs">Years</th>
-                  <th class="py-3 px-4 font-bold" data-i18n="th_invested">Invested</th>
-                  <th class="py-3 px-4 font-bold text-emerald-700" data-i18n="th_corpus60">Corpus @ 60</th>
-                  <th class="py-3 px-4 font-bold text-rose-600" data-i18n="th_delay_cost">Cost of Delay</th>
+                  <th class="py-3 px-4 font-bold">Start Age</th>
+                  <th class="py-3 px-4 font-bold">Years</th>
+                  <th class="py-3 px-4 font-bold">Invested</th>
+                  <th class="py-3 px-4 font-bold text-emerald-700">Corpus @ 60</th>
+                  <th class="py-3 px-4 font-bold text-rose-600">Cost of Delay</th>
                 </tr>
               </thead>
               <tbody id="delay-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1246,10 +1216,10 @@
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4 font-bold" data-i18n="th_tenure">Tenure</th>
-                <th class="py-3 px-4 font-bold" data-i18n="th_tot_inv">Total Invested</th>
-                <th class="py-3 px-4 font-bold text-navy-900" data-i18n="th_mat_val">Maturity Value (@ 14% CAGR)</th>
-                <th class="py-3 px-4 font-bold text-emerald-700" data-i18n="th_1yr_gain">Extra Gain vs Previous Year</th>
+                <th class="py-3 px-4 font-bold">Tenure</th>
+                <th class="py-3 px-4 font-bold">Total Invested</th>
+                <th class="py-3 px-4 font-bold text-navy-900">Maturity Value (@ 14% CAGR)</th>
+                <th class="py-3 px-4 font-bold text-emerald-700">Extra Gain vs Previous Year</th>
               </tr>
             </thead>
             <tbody id="extend-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1268,7 +1238,6 @@
             <span class="text-xs text-slate-500" data-i18n="goal_sub">Choose a preset life goal below or enter custom cost &amp; horizon</span>
           </div>
 
-          <!-- Goal Preset Cards with Custom SVG Icons -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             <button type="button" onclick="selectLifeGoal('car', 1500000, 5, 6)" id="goal-preset-car" class="goal-preset-btn p-3 rounded-2xl border-2 border-royal-600 bg-blue-50/70 text-left transition flex flex-col justify-between">
               <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-royal-600 flex items-center justify-center mb-2">
@@ -1372,11 +1341,11 @@
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th class="py-3 px-4 font-bold" data-i18n="th_horizon">Horizon</th>
-                    <th class="py-3 px-4 font-bold" data-i18n="th_fut_cost">Future Goal Cost</th>
-                    <th class="py-3 px-4 font-bold text-royal-600" data-i18n="th_req_sip">Required Monthly SIP</th>
-                    <th class="py-3 px-4 font-bold" data-i18n="th_tot_inv">Total Investment</th>
-                    <th class="py-3 px-4 font-bold text-emerald-700" data-i18n="th_wealth_gain">Compounding Gain</th>
+                    <th class="py-3 px-4 font-bold">Horizon</th>
+                    <th class="py-3 px-4 font-bold">Future Goal Cost</th>
+                    <th class="py-3 px-4 font-bold text-royal-600">Required Monthly SIP</th>
+                    <th class="py-3 px-4 font-bold">Total Investment</th>
+                    <th class="py-3 px-4 font-bold text-emerald-700">Compounding Gain</th>
                   </tr>
                 </thead>
                 <tbody id="goal-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1400,7 +1369,6 @@
         </div>
       </div>
 
-      <!-- Financial & Industry Basis Card -->
       <div class="debt-basis-card bg-gradient-to-br from-blue-50/70 via-white to-emerald-50/50 p-5 rounded-2xl border border-blue-200 shadow-sm space-y-3">
         <div class="flex items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-md bg-navy-900 text-white text-xs font-bold" data-i18n="debt_basis_badge">Financial &amp; Industry Basis</span>
@@ -1422,7 +1390,6 @@
         </div>
       </div>
 
-      <!-- Age Bracket Selector + Yield Summary -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div>
@@ -1458,11 +1425,11 @@
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4 font-bold" data-i18n="th_fund_cat">Debt Fund Category</th>
-                <th class="py-3 px-4 font-bold" data-i18n="th_duration">Duration</th>
-                <th class="py-3 px-4 font-bold" data-i18n="th_avg_roi">Avg ROI</th>
-                <th class="py-3 px-4 font-bold text-royal-600" data-i18n="th_alloc">Allocation</th>
-                <th class="py-3 px-4 font-bold" data-i18n="th_suitability">Key Suitability</th>
+                <th class="py-3 px-4 font-bold">Debt Fund Category</th>
+                <th class="py-3 px-4 font-bold">Duration</th>
+                <th class="py-3 px-4 font-bold">Avg ROI</th>
+                <th class="py-3 px-4 font-bold text-royal-600">Allocation</th>
+                <th class="py-3 px-4 font-bold">Key Suitability</th>
               </tr>
             </thead>
             <tbody id="debt-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1472,7 +1439,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 7: PORTFOLIO ALLOCATION & CURATED FUNDS (CLEAN HEADINGS)          -->
+    <!-- TAB 7: PORTFOLIO ALLOCATION & CURATED FUNDS                           -->
     <!-- ===================================================================== -->
     <section id="tab-portfolio" class="tab-panel hidden space-y-6">
       <div class="tab-hero-banner relative overflow-hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -1489,7 +1456,6 @@
         </div>
       </div>
 
-      <!-- Model Portfolio Visualizer -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
@@ -1509,9 +1475,9 @@
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4 font-bold" data-i18n="th_mf_cat">Mutual Fund Category</th>
-                <th class="py-3 px-4 font-bold" data-i18n="th_weight">Weight (%)</th>
-                <th class="py-3 px-4 font-bold text-emerald-700" data-i18n="th_amt_alloc">Amount Allocated (₹)</th>
+                <th class="py-3 px-4 font-bold">Mutual Fund Category</th>
+                <th class="py-3 px-4 font-bold">Weight (%)</th>
+                <th class="py-3 px-4 font-bold text-emerald-700">Amount Allocated (₹)</th>
               </tr>
             </thead>
             <tbody id="model-table-body" class="divide-y divide-slate-100"></tbody>
@@ -1523,7 +1489,6 @@
         </div>
       </div>
 
-      <!-- Curated Equity Fund Explorer -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -1543,9 +1508,9 @@
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
               <tr>
-                <th class="py-3 px-4 font-bold" data-i18n="th_scheme">Scheme Name</th>
-                <th class="py-3 px-3 font-bold" data-i18n="th_cat">Category</th>
-                <th class="py-3 px-3 font-bold" data-i18n="th_aum">AUM (Cr)</th>
+                <th class="py-3 px-4 font-bold">Scheme Name</th>
+                <th class="py-3 px-3 font-bold">Category</th>
+                <th class="py-3 px-3 font-bold">AUM (Cr)</th>
                 <th class="py-3 px-3 font-bold text-emerald-700">3Y CAGR</th>
                 <th class="py-3 px-3 font-bold text-emerald-700">5Y CAGR</th>
                 <th class="py-3 px-3 font-bold">10Y CAGR</th>
@@ -1574,7 +1539,6 @@
         </div>
       </div>
 
-      <!-- Inputs -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="ret_lbl_exp">Current Monthly Expense (₹)</label>
@@ -1590,7 +1554,6 @@
         </div>
       </div>
 
-      <!-- 4 Bucket Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-2xl border-l-4 border-l-rose-500 border border-slate-200 shadow-sm">
           <span class="text-[11px] font-bold uppercase text-rose-600" data-i18n="b1_tag">Bucket 1 • 0–3 Years</span>
@@ -1621,7 +1584,6 @@
         </div>
       </div>
 
-      <!-- 15-Year Projection Chart -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <h3 class="font-bold text-navy-900 text-sm mb-3" data-i18n="ret_chart_title">15-Year Corpus Sustainability vs. Annual Inflation-Adjusted Withdrawal</h3>
         <div class="h-72 w-full">
@@ -1661,7 +1623,6 @@
       </div>
 
       <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-        <!-- AMFI Card -->
         <div class="amfi-id-card p-5 rounded-2xl bg-gradient-to-br from-teal-50 via-white to-blue-50 border-2 border-teal-600/30 space-y-3">
           <div class="flex items-center justify-between border-b border-teal-600/20 pb-3">
             <div class="flex items-center gap-3">
@@ -1702,7 +1663,6 @@
           </div>
         </div>
 
-        <!-- NISM & SEBI Certificates -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div class="flex items-center justify-between">
@@ -1738,12 +1698,9 @@
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 text-xs font-semibold"></div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT ENGINE (CHARTS, BILINGUAL I18N, ADMIN & FINANCIAL LOGIC)   -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
   <!-- ===================================================================== -->
   <script>
-    // -------------------------------------------------------------------------
-    // Core Global State & Formatting Helpers
-    // -------------------------------------------------------------------------
     const ADMIN_ARN_PIN = '364539';
     let currentLang = 'en';
     let currentTheme = 'day';
@@ -1782,15 +1739,11 @@
       if (modal) modal.classList.toggle('hidden', !show);
     }
 
-    // -------------------------------------------------------------------------
-    // Bilingual Dictionary (English & Gujarati)
-    // -------------------------------------------------------------------------
     const I18N = {
       en: {
         header_name: "Arvind Thumar",
         badge_amfi: "AMFI Registered MFD",
         arn_validity: "Valid Till: June 2029",
-        btn_admin: "Admin",
         btn_certs: "Verify Certificates",
         btn_invest_now: "Invest / Connect",
         manage_hint: "Admin Control: Check/uncheck tabs to show or hide during client sessions",
@@ -1799,8 +1752,8 @@
         btn_done: "Lock & Done",
         leads_box_title: "Saved Portfolio Setup / Review Requests (Local Browser Log)",
         btn_clear_leads: "Clear Log",
-        admin_modal_kicker: "Distributor Admin Access",
-        admin_modal_desc: "Enter your 6-digit ARN number to unlock tab visibility controls & saved leads.",
+        admin_modal_kicker: "Admin Access",
+        admin_modal_desc: "Enter your security PIN to continue.",
         btn_cancel: "Cancel",
         btn_unlock: "Unlock",
         nav_1: "1. Risk Profiler",
@@ -2015,7 +1968,6 @@
         header_name: "અરવિંદ ઠુમર",
         badge_amfi: "AMFI રજિસ્ટર્ડ MFD",
         arn_validity: "માન્યતા: જૂન ૨૦૨૯ સુધી",
-        btn_admin: "એડમિન",
         btn_certs: "પ્રમાણપત્રો ચકાસો",
         btn_invest_now: "રોકાણ / સંપર્ક કરો",
         manage_hint: "એડમિન કંટ્રોલ: ક્લાયન્ટ મીટિંગ દરમિયાન ટેબ બતાવવા કે છુપાવવા માટે ટિક કરો",
@@ -2024,8 +1976,8 @@
         btn_done: "લોક અને પૂર્ણ",
         leads_box_title: "સેવ કરેલી પોર્ટફોલિયો સેટઅપ / રિવ્યુ વિનંતીઓ",
         btn_clear_leads: "લોગ સાફ કરો",
-        admin_modal_kicker: "ડિસ્ટ્રિબ્યુટર એડમિન એક્સેસ",
-        admin_modal_desc: "ટેબ કંટ્રોલ અને સેવ કરેલી લીડ્સ જોવા માટે તમારો 6-અંકનો ARN નંબર દાખલ કરો.",
+        admin_modal_kicker: "એડમિન એક્સેસ",
+        admin_modal_desc: "આગળ વધવા માટે તમારો સિક્યુરિટી PIN દાખલ કરો.",
         btn_cancel: "રદ કરો",
         btn_unlock: "અનલોક કરો",
         nav_1: "૧. રિસ્ક પ્રોફાઇલર",
@@ -2238,9 +2190,6 @@
       }
     };
 
-    // -------------------------------------------------------------------------
-    // Day / Night Theme Switcher
-    // -------------------------------------------------------------------------
     function applyTheme(theme) {
       currentTheme = theme === 'night' ? 'night' : 'day';
       document.body.classList.toggle('night-mode', currentTheme === 'night');
@@ -2281,9 +2230,6 @@
       });
     }
 
-    // -------------------------------------------------------------------------
-    // Language Switcher (Full Portal English <-> Gujarati)
-    // -------------------------------------------------------------------------
     function setLanguage(lang) {
       currentLang = lang === 'gu' ? 'gu' : 'en';
       const dict = I18N[currentLang];
@@ -2314,9 +2260,6 @@
       try { localStorage.setItem('arvind_mfd_lang', currentLang); } catch (e) {}
     }
 
-    // -------------------------------------------------------------------------
-    // Admin Controls (PIN: 364539) — Tab Visibility & Saved Meeting Leads
-    // -------------------------------------------------------------------------
     const ALL_TABS = [
       { id: 'risk', key: 'nav_1' },
       { id: 'invest', key: 'nav_2' },
@@ -2352,7 +2295,7 @@
         renderSavedLeads();
         showToast(currentLang === 'gu' ? 'એડમિન પેનલ અનલોક થઈ ગયું!' : 'Admin Panel Unlocked!');
       } else {
-        showToast(currentLang === 'gu' ? 'ખોટો ARN PIN! કૃપા કરીને 364539 દાખલ કરો.' : 'Invalid ARN PIN! Please enter 364539.');
+        showToast(currentLang === 'gu' ? 'ખોટો PIN! ફરી પ્રયાસ કરો.' : 'Invalid PIN! Please try again.');
       }
     }
 
@@ -2441,9 +2384,6 @@
       showToast('Saved leads log cleared.');
     }
 
-    // -------------------------------------------------------------------------
-    // Tab Switching + Active Tab Canvas Hook
-    // -------------------------------------------------------------------------
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
@@ -2466,9 +2406,6 @@
       startActiveTabMarketCanvas(tabId);
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 1: Investor Risk Profiler
-    // -------------------------------------------------------------------------
     const RISK_QUESTIONS = [
       {
         en: "1. What is your current age group?",
@@ -2657,9 +2594,6 @@
       switchTab('invest');
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 2: Invest / Connect & Free Portfolio Setup / Review Booking
-    // -------------------------------------------------------------------------
     function setInvestMode(mode) {
       currentInvestMode = mode;
       ['SIP', 'Lumpsum', 'STP'].forEach((m) => {
@@ -2772,7 +2706,6 @@
         return;
       }
 
-      // Save to Admin Lead Log
       try {
         const leads = JSON.parse(localStorage.getItem('arvind_mfd_leads') || '[]');
         leads.unshift({ name, phone, email, purpose, mode, slot, time: new Date().toLocaleString('en-IN') });
@@ -2805,9 +2738,6 @@
       }
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 3: Power of Compounding (POC)
-    // -------------------------------------------------------------------------
     function setPocFreq(freq) {
       pocFreq = freq;
       document.getElementById('poc-freq-annual').className = freq === 'annual'
@@ -2844,7 +2774,6 @@
       document.getElementById('poc-kpi-eq15').textContent = formatCompactINR(calcPocValue(P, 0.15, maxYr));
       document.getElementById('poc-kpi-eq18').textContent = formatCompactINR(calcPocValue(P, 0.18, maxYr));
 
-      // Milestone Table
       const milestones = [1, 3, 5, 10, 15, 20, 25, 30, 35];
       const tbody = document.getElementById('poc-table-body');
       if (tbody) {
@@ -2863,7 +2792,6 @@
         }).join('');
       }
 
-      // Chart
       const labels = Array.from({ length: maxYr }, (_, i) => (currentLang === 'gu' ? 'વર્ષ ' : 'Yr ') + (i + 1));
       const series = [
         { label: 'Savings (3.25%)', rate: 0.0325, color: '#94A3B8' },
@@ -2907,9 +2835,6 @@
       updateChartThemeColors();
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 4: Inflation & Tax Erosion
-    // -------------------------------------------------------------------------
     function updateInflation() {
       const P = Math.max(1000, parseFloat(document.getElementById('inf-principal').value) || 100000);
       const fdRate = (parseFloat(document.getElementById('inf-fdrate').value) || 6.75) / 100;
@@ -2917,12 +2842,10 @@
       const infRate = (parseFloat(document.getElementById('inf-rate').value) || 6.0) / 100;
       const yrs = Math.max(1, parseInt(document.getElementById('inf-years').value, 10) || 10);
 
-      // Quarterly compounded Effective Annual Rate post-tax
       const netNominalAnnual = fdRate * (1 - tax);
       const earPostTax = Math.pow(1 + netNominalAnnual / 4, 4) - 1;
       const postTaxBal = P * Math.pow(1 + earPostTax, yrs);
       const parityTarget = P * Math.pow(1 + infRate, yrs);
-      // Exact Fisher equation real value
       const realValue = postTaxBal / Math.pow(1 + infRate, yrs);
       const pctChange = ((realValue - P) / P) * 100;
 
@@ -3019,9 +2942,6 @@
       updateChartThemeColors();
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 5: SIP & Value of Time
-    // -------------------------------------------------------------------------
     function switchSipSub(sub) {
       document.querySelectorAll('.sip-sub-panel').forEach((p) => p.classList.add('hidden'));
       const target = document.getElementById('sip-panel-' + sub);
@@ -3229,9 +3149,6 @@
       switchTab('invest');
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 6: Debt Mutual Funds & Age Allocation
-    // -------------------------------------------------------------------------
     const DEBT_DATA = {
       recommended: { '20s': 25, '30s': 35, '40s': 45, '50s': 50, '60s': 60 },
       funds: [
@@ -3301,9 +3218,6 @@
       updateChartThemeColors();
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 7: Model Portfolios & Curated Equity Schemes
-    // -------------------------------------------------------------------------
     const MODEL_ALLOCATIONS = {
       Conservative: [
         { cat: 'Multi Asset Funds', pct: 30 },
@@ -3426,9 +3340,6 @@
       `).join('');
     }
 
-    // -------------------------------------------------------------------------
-    // TAB 8: 4-Bucket Retirement & Cashflow Planner
-    // -------------------------------------------------------------------------
     function updateRetirement() {
       const monthlyExp = Math.max(5000, parseFloat(document.getElementById('ret-monthly-exp').value) || 100000);
       const inf = (parseFloat(document.getElementById('ret-inflation').value) || 6.0) / 100;
@@ -3497,9 +3408,6 @@
       updateChartThemeColors();
     }
 
-    // -------------------------------------------------------------------------
-    // Lightweight Interactive Wealth & Market Canvas (All Active Tab Headers)
-    // -------------------------------------------------------------------------
     let activeTabCanvasAnimId = null;
 
     function startInvestMarketCanvas() {
@@ -3672,9 +3580,6 @@
       activeTabCanvasAnimId = requestAnimationFrame(animate);
     }
 
-    // -------------------------------------------------------------------------
-    // Application Bootstrap on Window Load
-    // -------------------------------------------------------------------------
     window.onload = function () {
       let savedTheme = 'day';
       let savedLang = 'en';
