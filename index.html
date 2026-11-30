@@ -332,34 +332,34 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- NAVIGATION TABS                                                     -->
+    <!-- NAVIGATION TABS (NO NUMBERS + DISTINCT BORDER & COLOR PER TAB)      -->
     <!-- =================================================================== -->
     <nav class="bg-navy-800/90 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-        <div id="main-nav-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-2" role="tablist">
-          <button onclick="switchTab('risk')" id="tab-btn-risk" data-tab="risk" class="tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-royal-600 text-white shadow transition" data-i18n="nav_1">
-            1. Risk Profiler
+        <div id="main-nav-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2" role="tablist">
+          <button onclick="switchTab('risk')" id="tab-btn-risk" data-tab="risk" class="tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-royal-600 text-white border border-blue-400/50 shadow transition" data-i18n="nav_1">
+            Risk Profiler
           </button>
-          <button onclick="switchTab('invest')" id="tab-btn-invest" data-tab="invest" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600 hover:text-white border border-emerald-500/30 transition" data-i18n="nav_2">
-            2. Invest / Connect
+          <button onclick="switchTab('invest')" id="tab-btn-invest" data-tab="invest" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600 hover:text-white border border-emerald-500/40 transition" data-i18n="nav_2">
+            Invest / Connect
           </button>
-          <button onclick="switchTab('poc')" id="tab-btn-poc" data-tab="poc" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_3">
-            3. Power of Compounding
+          <button onclick="switchTab('poc')" id="tab-btn-poc" data-tab="poc" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600/20 text-amber-300 hover:bg-amber-600 hover:text-white border border-amber-500/40 transition" data-i18n="nav_3">
+            Power of Compounding
           </button>
-          <button onclick="switchTab('inflation')" id="tab-btn-inflation" data-tab="inflation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_4">
-            4. Inflation &amp; Tax Erosion
+          <button onclick="switchTab('inflation')" id="tab-btn-inflation" data-tab="inflation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/40 transition" data-i18n="nav_4">
+            Inflation &amp; Tax Erosion
           </button>
-          <button onclick="switchTab('sip')" id="tab-btn-sip" data-tab="sip" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_5">
-            5. SIP &amp; Value of Time
+          <button onclick="switchTab('sip')" id="tab-btn-sip" data-tab="sip" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600 hover:text-white border border-cyan-500/40 transition" data-i18n="nav_5">
+            SIP &amp; Value of Time
           </button>
-          <button onclick="switchTab('debt')" id="tab-btn-debt" data-tab="debt" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_6">
-            6. Debt MF &amp; Age
+          <button onclick="switchTab('debt')" id="tab-btn-debt" data-tab="debt" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white border border-indigo-500/40 transition" data-i18n="nav_6">
+            Debt MF &amp; Age
           </button>
-          <button onclick="switchTab('portfolio')" id="tab-btn-portfolio" data-tab="portfolio" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_7">
-            7. Portfolios &amp; Funds
+          <button onclick="switchTab('portfolio')" id="tab-btn-portfolio" data-tab="portfolio" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600/20 text-purple-300 hover:bg-purple-600 hover:text-white border border-purple-500/40 transition" data-i18n="nav_7">
+            Portfolios &amp; Funds
           </button>
-          <button onclick="switchTab('retirement')" id="tab-btn-retirement" data-tab="retirement" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition" data-i18n="nav_8">
-            8. 4-Bucket Retirement
+          <button onclick="switchTab('retirement')" id="tab-btn-retirement" data-tab="retirement" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600/20 text-teal-300 hover:bg-teal-600 hover:text-white border border-teal-500/40 transition" data-i18n="nav_8">
+            4-Bucket Retirement
           </button>
         </div>
       </div>
@@ -403,7 +403,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Questionnaire + Basic Contact -->
         <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 border-b border-slate-100">
             <div>
@@ -420,16 +419,13 @@
             </div>
           </div>
 
-          <div id="risk-questions-container" class="space-y-4">
-            <!-- Populated via JS in selected language -->
-          </div>
+          <div id="risk-questions-container" class="space-y-4"></div>
 
           <button onclick="calculateRiskProfile()" class="w-full py-3 rounded-xl bg-gradient-to-r from-royal-600 to-navy-900 hover:from-royal-700 hover:to-navy-800 text-white font-bold text-sm shadow-md transition" data-i18n="btn_evaluate_risk">
             Evaluate My Risk Profile
           </button>
         </div>
 
-        <!-- Risk Profile Output Card -->
         <div class="lg:col-span-5">
           <div id="risk-result-card" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm sticky top-28 space-y-5">
             <div class="flex items-center justify-between">
@@ -447,9 +443,7 @@
 
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="risk_rec_mix">Recommended Asset Mix</h4>
-              <div id="risk-allocation-bars" class="space-y-2 text-xs">
-                <!-- Dynamic bars -->
-              </div>
+              <div id="risk-allocation-bars" class="space-y-2 text-xs"></div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
@@ -469,7 +463,6 @@
     <!-- TAB 2: INVEST & CONNECT (LUMPSUM / SIP / STP + FREE MEETING BOOKING)  -->
     <!-- ===================================================================== -->
     <section id="tab-invest" class="tab-panel hidden space-y-6">
-      <!-- Premium Hero Banner with Interactive Wealth & Market Canvas -->
       <div id="invest-hero-wrapper" class="tab-hero-banner is-dark-hero relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-royal-700 text-white p-6 sm:p-8 rounded-3xl shadow-xl border border-white/10">
         <canvas id="investMarketCanvas" class="tab-market-canvas absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
         <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
@@ -496,7 +489,6 @@
             </div>
           </div>
 
-          <!-- Clean Direct Contact Card -->
           <div class="bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 space-y-3 shrink-0 min-w-[270px] shadow-lg">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
@@ -1756,14 +1748,14 @@
         admin_modal_desc: "Enter your security PIN to continue.",
         btn_cancel: "Cancel",
         btn_unlock: "Unlock",
-        nav_1: "1. Risk Profiler",
-        nav_2: "2. Invest / Connect",
-        nav_3: "3. Power of Compounding",
-        nav_4: "4. Inflation & Tax Erosion",
-        nav_5: "5. SIP & Value of Time",
-        nav_6: "6. Debt MF & Age",
-        nav_7: "7. Portfolios & Funds",
-        nav_8: "8. 4-Bucket Retirement",
+        nav_1: "Risk Profiler",
+        nav_2: "Invest / Connect",
+        nav_3: "Power of Compounding",
+        nav_4: "Inflation & Tax Erosion",
+        nav_5: "SIP & Value of Time",
+        nav_6: "Debt MF & Age",
+        nav_7: "Portfolios & Funds",
+        nav_8: "4-Bucket Retirement",
         risk_kicker: "SEBI-Aligned Suitability Check",
         risk_heading: "Discover Your Investor Risk Profile",
         risk_sub: "Answer 8 quick questions to determine whether you are a Conservative, Moderate, or Aggressive investor.",
@@ -1980,14 +1972,14 @@
         admin_modal_desc: "આગળ વધવા માટે તમારો સિક્યુરિટી PIN દાખલ કરો.",
         btn_cancel: "રદ કરો",
         btn_unlock: "અનલોક કરો",
-        nav_1: "૧. રિસ્ક પ્રોફાઇલર",
-        nav_2: "૨. રોકાણ / સંપર્ક કરો",
-        nav_3: "૩. કમ્પાઉન્ડિંગની શક્તિ",
-        nav_4: "૪. મોંઘવારી અને ટેક્સ અસર",
-        nav_5: "૫. SIP અને સમયનું મૂલ્ય",
-        nav_6: "૬. ડેટ MF અને ઉંમર",
-        nav_7: "૭. પોર્ટફોલિયો અને ફંડ્સ",
-        nav_8: "૮. ૪-બકેટ રિટાયરમેન્ટ",
+        nav_1: "રિસ્ક પ્રોફાઇલર",
+        nav_2: "રોકાણ / સંપર્ક કરો",
+        nav_3: "કમ્પાઉન્ડિંગની શક્તિ",
+        nav_4: "મોંઘવારી અને ટેક્સ અસર",
+        nav_5: "SIP અને સમયનું મૂલ્ય",
+        nav_6: "ડેટ MF અને ઉંમર",
+        nav_7: "પોર્ટફોલિયો અને ફંડ્સ",
+        nav_8: "૪-બકેટ રિટાયરમેન્ટ",
         risk_kicker: "SEBI-આધારિત યોગ્યતા તપાસ",
         risk_heading: "તમારી ઇન્વેસ્ટર રિસ્ક પ્રોફાઇલ જાણો",
         risk_sub: "તમે કન્ઝર્વેટિવ, મોડરેટ કે એગ્રેસિવ રોકાણકાર છો તે જાણવા ૮ સરળ પ્રશ્નોના જવાબ આપો.",
@@ -2384,22 +2376,52 @@
       showToast('Saved leads log cleared.');
     }
 
+    const TAB_COLOR_STYLES = {
+      risk: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-royal-600 text-white border border-blue-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600/20 text-blue-300 hover:bg-royal-600 hover:text-white border border-blue-500/40 transition'
+      },
+      invest: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white border border-emerald-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600 hover:text-white border border-emerald-500/40 transition'
+      },
+      poc: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600 text-white border border-amber-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600/20 text-amber-300 hover:bg-amber-600 hover:text-white border border-amber-500/40 transition'
+      },
+      inflation: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white border border-rose-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/40 transition'
+      },
+      sip: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600 text-white border border-cyan-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600 hover:text-white border border-cyan-500/40 transition'
+      },
+      debt: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white border border-indigo-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white border border-indigo-500/40 transition'
+      },
+      portfolio: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600 text-white border border-purple-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600/20 text-purple-300 hover:bg-purple-600 hover:text-white border border-purple-500/40 transition'
+      },
+      retirement: {
+        active: 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600 text-white border border-teal-400/60 shadow transition',
+        idle: 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-600/20 text-teal-300 hover:bg-teal-600 hover:text-white border border-teal-500/40 transition'
+      }
+    };
+
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
       if (target) target.classList.remove('hidden');
 
+      const hiddenTabs = getHiddenTabs();
       document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const isActive = btn.getAttribute('data-tab') === tabId;
-        if (btn.getAttribute('data-tab') === 'invest') {
-          btn.className = isActive
-            ? 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow transition'
-            : 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600/25 text-emerald-300 hover:bg-emerald-600 hover:text-white border border-emerald-500/30 transition';
-        } else {
-          btn.className = isActive
-            ? 'tab-btn active-tab whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-royal-600 text-white shadow transition'
-            : 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition';
-        }
+        const key = btn.getAttribute('data-tab');
+        const isActive = key === tabId;
+        const styleSet = TAB_COLOR_STYLES[key] || TAB_COLOR_STYLES.risk;
+        btn.className = (isActive ? styleSet.active : styleSet.idle) + (hiddenTabs.includes(key) ? ' hidden' : '');
       });
 
       window.__activeTab = tabId;
